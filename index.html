@@ -1,0 +1,2638 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Az Print — Custom Keychain Studio &amp; Storefront</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              bg: 'var(--bg-primary)',
+              surface: 'var(--bg-surface)',
+              ink: 'var(--text-primary)',
+              muted: 'var(--text-muted)',
+              accent: 'var(--accent-primary)',
+              accentHover: 'var(--accent-hover)',
+              accentSoft: 'var(--accent-soft)',
+              border: 'var(--border-color)',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      /* Default Theme: White + Ink + Red Cherry (#D90429) */
+      --bg-primary: #FFFFFF;
+      --bg-surface: #F8F8FA;
+      --text-primary: #111111;
+      --text-muted: #66666E;
+      --accent-primary: #D90429;
+      --accent-hover: #B50322;
+      --accent-soft: #FFF0F3;
+      --border-color: #E5E5EA;
+      --grid-line: rgba(17, 17, 17, 0.05);
+    }
+
+    html.dark {
+      --bg-primary: #0B0B0E;
+      --bg-surface: #141419;
+      --text-primary: #F5F5F7;
+      --text-muted: #A1A1AA;
+      --border-color: #26262E;
+      --accent-soft: rgba(217, 4, 41, 0.16);
+      --grid-line: rgba(255, 255, 255, 0.055);
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Top Announcement Marquee */
+    @keyframes topTicker {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    .top-marquee-track {
+      display: flex;
+      width: max-content;
+      animation: topTicker 28s linear infinite;
+    }
+    .top-marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* Blueprint Grid Stage */
+    .studio-stage-grid {
+      background-color: var(--bg-surface);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    /* Lock touch gestures strictly inside 3D stage to prevent accidental page scroll/swipe */
+    #threeViewport,
+    #threeViewport canvas {
+      touch-action: none !important;
+      -webkit-user-select: none;
+      user-select: none;
+      overscroll-behavior: contain;
+    }
+
+    /* Bottom Swipeable Marquee */
+    #bottomMarqueeViewport {
+      overflow: hidden;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+    #bottomMarqueeViewport:active {
+      cursor: grabbing;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased overflow-x-hidden selection:bg-[var(--accent-primary)] selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- 1. TOP RUNNING ANNOUNCEMENT BAR                                       -->
+  <!-- ===================================================================== -->
+  <div class="bg-[#111111] dark:bg-black text-white text-[11px] font-medium tracking-wider uppercase py-2 overflow-hidden border-b border-neutral-800 relative z-40">
+    <div class="top-marquee-track items-center whitespace-nowrap">
+      <div class="flex items-center space-x-8 px-4">
+        <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]"></span> AZ PRINT STUDIO — CUSTOM ACRYLIC &amp; STAINLESS KEYCHAINS</span>
+        <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]"></span> FREE WORLDWIDE SHIPPING ON ORDERS OVER $35</span>
+        <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]"></span> 2D ORTHOGRAPHIC &amp; 3D 360° LIVE KEYCHAIN GENERATOR</span>
+        <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]"></span> CODE <strong class="text-[var(--accent-primary)] font-bold">CHERRY15</strong> FOR 15% OFF FIRST PRINT</span>
+      </div>
+      <div class="flex items-center space-x-8 px-4" aria-hidden="true">
+        <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]"></span> AZ PRINT STUDIO — CUSTOM ACRYLIC &amp; STAINLESS KEYCHAINS</span>
+        <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]"></span> FREE WORLDWIDE SHIPPING ON ORDERS OVER $35</span>
+        <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]"></span> 2D ORTHOGRAPHIC &amp; 3D 360° LIVE KEYCHAIN GENERATOR</span>
+        <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]"></span> CODE <strong class="text-[var(--accent-primary)] font-bold">CHERRY15</strong> FOR 15% OFF FIRST PRINT</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. COMPACT FIT STICKY HEADER (360PX MOBILE TO DESKTOP)                -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-[var(--bg-primary)]/95 backdrop-blur-md border-b border-[var(--border-color)] transition-colors">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+      
+      <!-- Left: 3-Stripe Hamburger + Az Print Brand -->
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <button id="openNavBtn" aria-label="Open Menu" class="p-2 -ml-1 rounded-xl hover:bg-[var(--bg-surface)] active:scale-95 transition flex flex-col justify-center items-start gap-1.5 group flex-shrink-0">
+          <span class="w-5 h-0.5 bg-[var(--text-primary)] rounded-full transition-all group-hover:bg-[var(--accent-primary)]"></span>
+          <span class="w-3.5 h-0.5 bg-[var(--text-primary)] rounded-full transition-all group-hover:w-5 group-hover:bg-[var(--accent-primary)]"></span>
+          <span class="w-4.5 h-0.5 bg-[var(--text-primary)] rounded-full transition-all group-hover:w-5 group-hover:bg-[var(--accent-primary)]"></span>
+        </button>
+
+        <a href="#" class="flex items-center gap-2 group truncate">
+          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--accent-primary)] text-white flex items-center justify-center flex-shrink-0 shadow-xs">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="8" cy="8" r="4"></circle>
+              <path d="M11 11l8 8"></path>
+              <rect x="13" y="13" width="6.5" height="6.5" rx="1.5"></rect>
+            </svg>
+          </span>
+          <span class="text-base sm:text-xl tracking-tight text-[var(--text-primary)] truncate">
+            <strong class="font-extrabold">Az</strong><span class="font-light ml-0.5">Print</span><span class="inline-block w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] ml-0.5"></span>
+          </span>
+        </a>
+      </div>
+
+      <!-- Right: Search, 3-Color Dot Theme Picker, Moon/Star Toggle, Shopping Bag -->
+      <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0 relative">
+        <a href="#studio-section" class="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--accent-primary)] px-2.5 py-1.5 rounded-lg transition">
+          3D Studio
+        </a>
+
+        <!-- Search Toggle -->
+        <button id="toggleSearchBtn" aria-label="Search Products" title="Search" class="p-2 rounded-xl text-[var(--text-primary)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-surface)] transition">
+          <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
+          </svg>
+        </button>
+
+        <!-- 3-Color Dot Theme Picker Trigger (Beside Moon/Star Icon) -->
+        <div class="relative">
+          <button id="themePaletteBtn" aria-label="Choose Color Theme" title="Color Themes" class="p-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] transition flex items-center gap-1">
+            <span id="activeDot1" class="w-2.5 h-2.5 rounded-full border border-black/15" style="background:#FFFFFF"></span>
+            <span id="activeDot2" class="w-2.5 h-2.5 rounded-full" style="background:#111111"></span>
+            <span id="activeDot3" class="w-2.5 h-2.5 rounded-full" style="background:#D90429"></span>
+          </button>
+
+          <!-- Clean Theme Popover -->
+          <div id="themePalettePopover" class="hidden absolute right-0 mt-2 w-64 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-xl p-3 z-50">
+            <div class="flex items-center justify-between px-1 pb-2 mb-2 border-b border-[var(--border-color)]">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">3-Color Palette</span>
+              <span id="activeThemeLabel" class="text-[11px] font-semibold text-[var(--accent-primary)]">Cherry Default</span>
+            </div>
+            <div id="themeOptionsList" class="space-y-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Moon / Star Dark-Light Mode Toggle -->
+        <button id="darkModeBtn" aria-label="Toggle Dark or Light Mode" title="Dark / Light Mode" class="p-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-[var(--text-primary)] transition flex items-center justify-center">
+          <svg id="iconMoonStar" class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+            <path d="M17.5 3.5l.55 1.25 1.25.55-1.25.55-.55 1.25-.55-1.25-1.25-.55 1.25-.55.55-1.25z" fill="currentColor" stroke="none"></path>
+          </svg>
+          <svg id="iconSun" class="w-4 h-4 sm:w-[18px] sm:h-[18px] hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4.5"></circle>
+            <path stroke-linecap="round" d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"></path>
+          </svg>
+        </button>
+
+        <!-- Shopping Bag Counter Button -->
+        <button id="openBagBtn" aria-label="Open Bag" class="relative p-2 rounded-xl text-[var(--text-primary)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-surface)] transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+          </svg>
+          <span id="headerBagCount" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-[var(--accent-primary)] rounded-full">2</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Expandable Search Bar -->
+    <div id="searchBarPanel" class="hidden border-t border-[var(--border-color)] bg-[var(--bg-surface)] px-4 py-2.5">
+      <div class="max-w-xl mx-auto relative flex items-center">
+        <input id="catalogSearchInput" type="text" placeholder="Search acrylic, stainless, holographic, bulk sets..." class="w-full pl-3.5 pr-16 py-2 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)]" />
+        <button id="clearSearchBtn" class="absolute right-2.5 text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--accent-primary)] px-2 py-1">Close</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- LEFT SLIDE-OUT NAVIGATION DRAWER                                      -->
+  <!-- ===================================================================== -->
+  <div id="navOverlay" class="fixed inset-0 bg-black/45 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-200"></div>
+  <aside id="navDrawer" class="fixed top-0 left-0 bottom-0 w-72 max-w-[82vw] bg-[var(--bg-primary)] border-r border-[var(--border-color)] z-50 transform -translate-x-full transition-transform duration-250 ease-out flex flex-col justify-between p-5">
+    <div>
+      <div class="flex items-center justify-between pb-4 border-b border-[var(--border-color)]">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[var(--accent-primary)]"></span>
+          <span class="text-base font-extrabold tracking-tight">Az Print</span>
+        </div>
+        <button id="closeNavBtn" aria-label="Close Menu" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--accent-primary)] transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <nav class="mt-5 space-y-1.5">
+        <a href="#hero-section" class="drawer-nav-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-[var(--bg-surface)] hover:text-[var(--accent-primary)] transition">
+          <span>Projects &amp; Pricing</span>
+          <span class="text-[11px] text-[var(--text-muted)]">01</span>
+        </a>
+        <a href="#studio-section" class="drawer-nav-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-[var(--accent-primary)] text-white transition">
+          <span>Custom 3D / 2D Studio</span>
+          <span class="text-[10px] uppercase bg-white/20 px-2 py-0.5 rounded-full">Live</span>
+        </a>
+        <a href="#catalog-section" class="drawer-nav-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-[var(--bg-surface)] hover:text-[var(--accent-primary)] transition">
+          <span>Keychain Catalog</span>
+          <span class="text-[11px] text-[var(--text-muted)]">03</span>
+        </a>
+        <a href="#reviews-carousel-section" class="drawer-nav-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-[var(--bg-surface)] hover:text-[var(--accent-primary)] transition">
+          <span>Top Rated Drops</span>
+          <span class="text-[11px] text-[var(--text-muted)]">04</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)]">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-[var(--accent-primary)] mb-1">Az Print Lab</p>
+      <p class="text-xs text-[var(--text-muted)] leading-relaxed">3.5mm cast acrylic &amp; 304 stainless steel charms crafted on demand with zero minimum order.</p>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- 3. HERO CAROUSEL (CLIENT PROJECTS, PRICING & VOLUME DISCOUNTS)        -->
+  <!-- ===================================================================== -->
+  <section id="hero-section" class="bg-[var(--bg-surface)] border-b border-[var(--border-color)] transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
+      <div id="heroSlidesWrapper" class="relative">
+        
+        <!-- Slide 0 -->
+        <div class="hero-slide grid grid-cols-1 lg:grid-cols-12 gap-8 items-center" data-index="0">
+          <div class="lg:col-span-6 space-y-4 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]"></span>
+              Custom Keychain Studio • From $5.99
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
+              Design &amp; Inspect Your Keychain in <span class="text-[var(--accent-primary)]">2D &amp; 3D 360°</span>.
+            </h1>
+            <p class="text-sm sm:text-base text-[var(--text-muted)] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              Upload any PNG, illustration, or logo. Auto-generate laser die-cuts, inspect Top, Down, Side &amp; 45° views, and order single pieces or bulk runs with up to <strong>50% volume savings</strong>.
+            </p>
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
+              <span class="px-3 py-1 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] text-xs font-semibold">4cm: <strong class="text-[var(--accent-primary)]">$5.99</strong></span>
+              <span class="px-3 py-1 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] text-xs font-semibold">6cm: <strong class="text-[var(--accent-primary)]">$7.99</strong></span>
+              <span class="px-3 py-1 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] text-xs font-semibold">8cm: <strong class="text-[var(--accent-primary)]">$9.99</strong></span>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
+              <a href="#studio-section" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white text-xs sm:text-sm font-bold transition text-center">
+                Launch Custom Studio →
+              </a>
+              <a href="#catalog-section" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-xs sm:text-sm font-semibold transition text-center">
+                Browse Catalog
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 flex justify-center">
+            <div class="w-full max-w-md aspect-[4/3] rounded-3xl bg-[var(--bg-primary)] border border-[var(--border-color)] p-5 relative flex items-center justify-center overflow-hidden">
+              <div class="absolute inset-0 studio-stage-grid opacity-70"></div>
+              <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] text-[11px] font-semibold">Project #01 • Cherry Mascot</span>
+              <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-lg bg-[var(--accent-primary)] text-white text-[11px] font-bold">$7.99 / unit</span>
+              <svg class="w-44 h-44 sm:w-52 sm:h-52 relative z-10 drop-shadow-lg" viewBox="0 0 240 240">
+                <circle cx="120" cy="30" r="14" fill="none" stroke="#9CA3AF" stroke-width="4.5" />
+                <rect x="115" y="42" width="10" height="14" rx="3" fill="#D1D5DB" />
+                <path d="M120 52 C164 52, 196 84, 196 128 C196 176, 162 206, 120 206 C78 206, 44 176, 44 128 C44 84, 76 52, 120 52 Z" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="3.5" />
+                <circle cx="120" cy="130" r="58" fill="#FFF0F3" />
+                <path d="M104 124 Q118 88 142 84" fill="none" stroke="#111111" stroke-width="4" stroke-linecap="round" />
+                <path d="M136 128 Q134 98 142 84" fill="none" stroke="#111111" stroke-width="4" stroke-linecap="round" />
+                <path d="M142 84 C154 76, 166 86, 158 96 C150 104, 142 92, 142 84 Z" fill="#D90429" />
+                <circle cx="100" cy="140" r="21" fill="#D90429" />
+                <circle cx="136" cy="144" r="19" fill="#E60026" />
+                <text x="120" y="180" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="12" fill="#111111" letter-spacing="1.5">AZ PRINT</text>
+              </svg>
+              <div class="absolute bottom-3.5 left-3.5 right-3.5 px-3 py-1.5 rounded-xl bg-[var(--bg-surface)]/95 border border-[var(--border-color)] flex items-center justify-between text-[11px]">
+                <span class="text-[var(--text-muted)]">3.5mm Clear Cast Acrylic</span>
+                <span class="font-bold text-[var(--accent-primary)]">★ 4.9 (2,840)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 1 -->
+        <div class="hero-slide hidden grid-cols-1 lg:grid-cols-12 gap-8 items-center" data-index="1">
+          <div class="lg:col-span-6 space-y-4 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]"></span>
+              Client Case Study • Tonny Pizza Rewards
+            </div>
+            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
+              VIP Loyalty Charms &amp; <span class="text-[var(--accent-primary)]">Custom Die-Cuts</span>.
+            </h2>
+            <p class="text-sm sm:text-base text-[var(--text-muted)] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              Crafted 400 warm-cream &amp; terracotta double-sided loyalty keychains with brushed stainless clasps. Single prototypes from <strong>$6.99</strong> or bulk runs at <strong>-35% OFF</strong>.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
+              <a href="#studio-section" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white text-xs sm:text-sm font-bold transition text-center">
+                Customize Similar Charm
+              </a>
+              <a href="#catalog-section" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-xs sm:text-sm font-semibold transition text-center">
+                View Bulk Packs
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 flex justify-center">
+            <div class="w-full max-w-md aspect-[4/3] rounded-3xl bg-[var(--bg-primary)] border border-[var(--border-color)] p-5 relative flex items-center justify-center overflow-hidden">
+              <div class="absolute inset-0 studio-stage-grid opacity-70"></div>
+              <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)] text-[11px] font-semibold">Project #02 • 400 pcs Run</span>
+              <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-lg bg-[var(--accent-primary)] text-white text-[11px] font-bold">-35% Bulk Tier</span>
+              <svg class="w-44 h-44 sm:w-52 sm:h-52 relative z-10 drop-shadow-lg" viewBox="0 0 240 240">
+                <circle cx="120" cy="28" r="14" fill="none" stroke="#9CA3AF" stroke-width="4.5" />
+                <polygon points="120,48 188,184 52,184" fill="#FAF6F0" stroke="#1E1916" stroke-width="5" stroke-linejoin="round" />
+                <polygon points="120,64 174,174 66,174" fill="#C83E2B" />
+                <circle cx="112" cy="128" r="11" fill="#FAF6F0" />
+                <circle cx="134" cy="148" r="9" fill="#FAF6F0" />
+                <circle cx="102" cy="154" r="8" fill="#FAF6F0" />
+                <rect x="64" y="172" width="112" height="16" rx="8" fill="#1E1916" />
+              </svg>
+              <div class="absolute bottom-3.5 left-3.5 right-3.5 px-3 py-1.5 rounded-xl bg-[var(--bg-surface)]/95 border border-[var(--border-color)] flex items-center justify-between text-[11px]">
+                <span class="text-[var(--text-muted)]">Frosted Matte + Gold Clasp</span>
+                <span class="font-bold text-[var(--accent-primary)]">★ 5.0 (2,195)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="hero-slide hidden grid-cols-1 lg:grid-cols-12 gap-8 items-center" data-index="2">
+          <div class="lg:col-span-6 space-y-4 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)]"></span>
+              Transparent Volume Discounts
+            </div>
+            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
+              Scale From 1 Prototype to <span class="text-[var(--accent-primary)]">50% OFF</span> Bulk.
+            </h2>
+            <p class="text-sm sm:text-base text-[var(--text-muted)] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              No setup fees or plate charges. Mix designs across acrylic, brushed 304 stainless steel, and holographic prism finishes with 24-hour studio dispatch.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
+              <a href="#studio-section" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white text-xs sm:text-sm font-bold transition text-center">
+                Test Single Sample ($5.99)
+              </a>
+              <a href="#catalog-section" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-xs sm:text-sm font-semibold transition text-center">
+                Explore Stainless &amp; Holo
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 flex justify-center">
+            <div class="w-full max-w-md aspect-[4/3] rounded-3xl bg-[var(--bg-primary)] border border-[var(--border-color)] p-5 relative flex items-center justify-center overflow-hidden">
+              <div class="absolute inset-0 studio-stage-grid opacity-70"></div>
+              <div class="relative z-10 grid grid-cols-2 gap-3 w-full max-w-sm">
+                <div class="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] text-center">
+                  <div class="text-[10px] font-bold uppercase text-[var(--text-muted)]">1–9 pcs</div>
+                  <div class="text-xl font-extrabold mt-0.5">$5.99</div>
+                  <div class="text-[11px] text-[var(--text-muted)] mt-0.5">Single Sample</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] text-center">
+                  <div class="text-[10px] font-bold uppercase text-[var(--text-muted)]">10–49 pcs</div>
+                  <div class="text-xl font-extrabold mt-0.5">$4.49</div>
+                  <div class="text-[11px] font-semibold text-[var(--accent-primary)] mt-0.5">-25% Creator</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] text-center">
+                  <div class="text-[10px] font-bold uppercase text-[var(--text-muted)]">50–199 pcs</div>
+                  <div class="text-xl font-extrabold mt-0.5">$3.60</div>
+                  <div class="text-[11px] font-semibold text-[var(--accent-primary)] mt-0.5">-40% Studio</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-[var(--accent-primary)] text-white text-center">
+                  <div class="text-[10px] font-bold uppercase text-white/80">200+ pcs</div>
+                  <div class="text-xl font-extrabold mt-0.5">$2.99</div>
+                  <div class="text-[11px] font-semibold text-white mt-0.5">-50% Brand Pro</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Hero Pagination & Arrows -->
+      <div class="mt-6 pt-5 border-t border-[var(--border-color)] flex items-center justify-between">
+        <div class="flex items-center gap-2" id="heroDots">
+          <button aria-label="Slide 1" data-slide="0" class="hero-dot h-2 w-7 rounded-full bg-[var(--accent-primary)] transition-all"></button>
+          <button aria-label="Slide 2" data-slide="1" class="hero-dot h-2 w-2 rounded-full bg-[var(--border-color)] transition-all"></button>
+          <button aria-label="Slide 3" data-slide="2" class="hero-dot h-2 w-2 rounded-full bg-[var(--border-color)] transition-all"></button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="heroPrevBtn" aria-label="Previous Slide" class="w-9 h-9 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] flex items-center justify-center transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+          </button>
+          <button id="heroNextBtn" aria-label="Next Slide" class="w-9 h-9 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] flex items-center justify-center transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 4. INTERACTIVE CUSTOM KEYCHAIN STUDIO (3D 360° & 2D ORTHOGRAPHIC)      -->
+  <!-- ===================================================================== -->
+  <section id="studio-section" class="py-12 sm:py-16 lg:py-20 bg-[var(--bg-primary)] border-b border-[var(--border-color)] transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[var(--accent-primary)]">Real-Time Keychain Generator</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mt-1">Custom 3D &amp; 2D Studio</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-[var(--text-muted)] max-w-md">
+          Inspect <strong>Free, Top, Down, Side &amp; 45°</strong> angles in both 3D and 2D Blueprint views with ±50% zoom control.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        
+        <!-- LEFT: Live 3D & 2D Viewport (7 Cols) -->
+        <div class="lg:col-span-7 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-color)] overflow-hidden flex flex-col">
+          
+          <!-- Viewport Toolbar (Clean, Non-Colliding) -->
+          <div class="px-3.5 sm:px-5 py-3 bg-[var(--bg-primary)] border-b border-[var(--border-color)] flex flex-wrap items-center justify-between gap-2">
+            
+            <!-- 3D / 2D Mode Toggle -->
+            <div class="inline-flex p-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)]">
+              <button id="btnView3D" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--accent-primary)] text-white transition">
+                3D 360°
+              </button>
+              <button id="btnView2D" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] transition">
+                2D Blueprint
+              </button>
+            </div>
+
+            <!-- 3D Angle & Spin Controls -->
+            <div id="toolbar3D" class="flex flex-wrap items-center gap-1.5">
+              <div class="inline-flex p-0.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)]">
+                <button type="button" data-angle3d="free" class="angle3d-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-[var(--text-primary)] text-[var(--bg-primary)] transition">Free</button>
+                <button type="button" data-angle3d="top" class="angle3d-btn px-2 py-1 rounded-lg text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition">Top</button>
+                <button type="button" data-angle3d="down" class="angle3d-btn px-2 py-1 rounded-lg text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition">Down</button>
+                <button type="button" data-angle3d="side" class="angle3d-btn px-2 py-1 rounded-lg text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition">Side</button>
+                <button type="button" data-angle3d="iso45" class="angle3d-btn px-2 py-1 rounded-lg text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition">45°</button>
+              </div>
+              <button id="btnSpinToggle" type="button" class="px-2.5 py-1.5 rounded-xl border border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)] text-[11px] font-semibold transition">
+                Spin: ON
+              </button>
+            </div>
+
+            <!-- 2D Orthographic Angle Controls -->
+            <div id="toolbar2D" class="hidden flex-wrap items-center gap-1.5">
+              <div class="inline-flex p-0.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)]">
+                <button type="button" data-angle2d="flat" class="angle2d-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-[var(--text-primary)] text-[var(--bg-primary)] transition">Flat</button>
+                <button type="button" data-angle2d="top" class="angle2d-btn px-2 py-1 rounded-lg text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition">Top</button>
+                <button type="button" data-angle2d="down" class="angle2d-btn px-2 py-1 rounded-lg text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition">Down</button>
+                <button type="button" data-angle2d="side" class="angle2d-btn px-2 py-1 rounded-lg text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition">Side</button>
+                <button type="button" data-angle2d="iso45" class="angle2d-btn px-2 py-1 rounded-lg text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition">45°</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Canvas Stage -->
+          <div class="relative w-full h-[350px] sm:h-[430px] studio-stage-grid flex items-center justify-center overflow-hidden">
+            
+            <!-- 3D WebGL Container -->
+            <div id="threeViewport" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+            <!-- 2D Blueprint Container -->
+            <div id="blueprintViewport" class="hidden w-full h-full flex items-center justify-center p-4">
+              <canvas id="blueprintCanvas" class="max-w-full max-h-full"></canvas>
+            </div>
+
+            <!-- Floating Zoom Controls (-50% to +50% Clamp) -->
+            <div id="zoomControlsBar" class="absolute top-3 right-3 z-20 flex items-center gap-1 bg-[var(--bg-primary)]/95 backdrop-blur-xs border border-[var(--border-color)] rounded-xl p-1 shadow-xs">
+              <button id="zoomOutBtn" type="button" aria-label="Zoom Out" title="Zoom Out (Min 50%)" class="w-7 h-7 rounded-lg hover:bg-[var(--bg-surface)] text-[var(--text-primary)] font-bold text-sm flex items-center justify-center transition">−</button>
+              <span id="zoomPercentBadge" class="px-1.5 text-[11px] font-bold tabular-nums text-[var(--text-primary)] min-w-[42px] text-center">100%</span>
+              <button id="zoomInBtn" type="button" aria-label="Zoom In" title="Zoom In (Max 150%)" class="w-7 h-7 rounded-lg hover:bg-[var(--bg-surface)] text-[var(--text-primary)] font-bold text-sm flex items-center justify-center transition">+</button>
+            </div>
+
+            <!-- Bottom Status Pill -->
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+              <span id="stageHintPill" class="px-3 py-1 rounded-full bg-[var(--bg-primary)]/95 border border-[var(--border-color)] text-[11px] text-[var(--text-muted)] truncate">
+                Drag/Pinch in 3D (Scroll Locked) • ±50% Zoom
+              </span>
+              <span id="stageSpecPill" class="px-3 py-1 rounded-full bg-[var(--accent-primary)] text-white text-[11px] font-semibold flex-shrink-0">
+                6 cm • Clear Acrylic
+              </span>
+            </div>
+          </div>
+
+          <!-- 4 Built-In Sample Designs -->
+          <div class="px-4 sm:px-5 py-3.5 bg-[var(--bg-primary)] border-t border-[var(--border-color)]">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Built-In Studio Sample Art</span>
+              <span class="text-[11px] text-[var(--text-muted)]">Tap to auto-generate</span>
+            </div>
+            <div id="sampleArtGrid" class="grid grid-cols-4 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Keychain Customization Controls (5 Cols) -->
+        <div class="lg:col-span-5 rounded-3xl bg-[var(--bg-primary)] border border-[var(--border-color)] p-5 sm:p-6 space-y-5">
+          
+          <!-- Step 1: Upload Image -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-[var(--accent-primary)] text-white inline-flex items-center justify-center text-[11px]">1</span>
+                Upload Artwork
+              </span>
+              <span id="currentArtName" class="text-[11px] text-[var(--text-muted)] truncate max-w-[140px]">Cherry Badge</span>
+            </div>
+            <label id="uploadDropzone" for="artFileInput" class="flex items-center gap-3 p-3.5 rounded-2xl border-2 border-dashed border-[var(--border-color)] hover:border-[var(--accent-primary)] bg-[var(--bg-surface)] cursor-pointer transition group">
+              <div class="w-10 h-10 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-primary)] flex items-center justify-center flex-shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-semibold group-hover:text-[var(--accent-primary)] transition">Tap to upload or drop image</p>
+                <p class="text-[11px] text-[var(--text-muted)]">PNG, JPG, SVG, WEBP</p>
+              </div>
+              <input id="artFileInput" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Step 2: Cut Contour Shape -->
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider flex items-center gap-2 mb-2">
+              <span class="w-5 h-5 rounded-full bg-[var(--accent-primary)] text-white inline-flex items-center justify-center text-[11px]">2</span>
+              Cut Contour Shape
+            </span>
+            <div id="shapeButtons" class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-shape="diecut" class="shape-opt py-2 px-1 rounded-xl border-2 border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)] text-[11px] font-bold flex flex-col items-center gap-0.5 transition">
+                <span>✦</span><span>Die-Cut</span>
+              </button>
+              <button type="button" data-shape="circle" class="shape-opt py-2 px-1 rounded-xl border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-[var(--text-muted)] text-[11px] font-medium flex flex-col items-center gap-0.5 transition">
+                <span>●</span><span>Circle</span>
+              </button>
+              <button type="button" data-shape="rounded" class="shape-opt py-2 px-1 rounded-xl border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-[var(--text-muted)] text-[11px] font-medium flex flex-col items-center gap-0.5 transition">
+                <span>■</span><span>Rounded</span>
+              </button>
+              <button type="button" data-shape="heart" class="shape-opt py-2 px-1 rounded-xl border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-[var(--text-muted)] text-[11px] font-medium flex flex-col items-center gap-0.5 transition">
+                <span>♥</span><span>Heart</span>
+              </button>
+              <button type="button" data-shape="star" class="shape-opt py-2 px-1 rounded-xl border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-[var(--text-muted)] text-[11px] font-medium flex flex-col items-center gap-0.5 transition">
+                <span>★</span><span>Star</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 3: Size Selection (4cm, 5cm, 6cm, 8cm, 10cm) -->
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider flex items-center gap-2 mb-2">
+              <span class="w-5 h-5 rounded-full bg-[var(--accent-primary)] text-white inline-flex items-center justify-center text-[11px]">3</span>
+              Select Size
+            </span>
+            <div id="sizeButtons" class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-size="4 cm" data-price="5.99" class="size-opt py-2 px-1.5 rounded-xl border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-center transition">
+                <div class="text-xs font-bold">4 cm</div>
+                <div class="text-[10px] text-[var(--text-muted)]">$5.99</div>
+              </button>
+              <button type="button" data-size="5 cm" data-price="6.99" class="size-opt py-2 px-1.5 rounded-xl border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-center transition">
+                <div class="text-xs font-bold">5 cm</div>
+                <div class="text-[10px] text-[var(--text-muted)]">$6.99</div>
+              </button>
+              <button type="button" data-size="6 cm" data-price="7.99" class="size-opt py-2 px-1.5 rounded-xl border-2 border-[var(--accent-primary)] bg-[var(--accent-soft)] text-center transition">
+                <div class="text-xs font-bold text-[var(--accent-primary)]">6 cm</div>
+                <div class="text-[10px] text-[var(--accent-primary)] font-semibold">$7.99</div>
+              </button>
+              <button type="button" data-size="8 cm" data-price="9.99" class="size-opt py-2 px-1.5 rounded-xl border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-center transition">
+                <div class="text-xs font-bold">8 cm</div>
+                <div class="text-[10px] text-[var(--text-muted)]">$9.99</div>
+              </button>
+              <button type="button" data-size="10 cm" data-price="12.49" class="size-opt py-2 px-1.5 rounded-xl border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-center transition">
+                <div class="text-xs font-bold">10 cm</div>
+                <div class="text-[10px] text-[var(--text-muted)]">$12.49</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 4 & 5: Material Finish & Keyring Clasp -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="materialDropdown" class="text-[11px] font-bold uppercase tracking-wider block mb-1.5">4. Material Finish</label>
+              <select id="materialDropdown" class="w-full px-3 py-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] text-xs font-semibold text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)]">
+                <option value="Clear Acrylic" data-extra="0">Clear Acrylic (+$0.00)</option>
+                <option value="Frosted Matte" data-extra="0.50">Frosted Matte (+$0.50)</option>
+                <option value="Brushed Stainless" data-extra="2.00">Brushed Stainless (+$2.00)</option>
+                <option value="Holographic" data-extra="1.50">Holographic (+$1.50)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="claspDropdown" class="text-[11px] font-bold uppercase tracking-wider block mb-1.5">5. Keyring Clasp</label>
+              <select id="claspDropdown" class="w-full px-3 py-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] text-xs font-semibold text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)]">
+                <option value="Silver Split">Silver Split Ring</option>
+                <option value="Gold Lobster">Gold Lobster Clasp</option>
+                <option value="Black Matte">Black Matte Clasp</option>
+                <option value="Cherry Red">Cherry Red Clasp</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Unit Price & Add Custom Design CTA -->
+          <div class="pt-4 border-t border-[var(--border-color)] flex items-center justify-between gap-4">
+            <div>
+              <span class="text-[11px] text-[var(--text-muted)] block">Total Unit Price</span>
+              <span id="studioPriceDisplay" class="text-2xl font-extrabold tabular-nums">$7.99</span>
+            </div>
+            <button id="addCustomDesignBtn" type="button" class="flex-1 py-3.5 px-5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white text-xs sm:text-sm font-bold transition active:scale-[0.99]">
+              + Add Custom Design to Bag
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 5. STOREFRONT CATALOG WITH GRID / LIST VIEW TOGGLE                    -->
+  <!-- ===================================================================== -->
+  <section id="catalog-section" class="py-12 sm:py-16 lg:py-20 bg-[var(--bg-surface)] border-b border-[var(--border-color)] transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[var(--accent-primary)]">Ready-to-Ship Drops</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mt-1">Keychain Storefront</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between md:justify-end gap-3">
+          <!-- Minimal Category Filter Pills -->
+          <div id="catalogCategoryBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" data-cat="All" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-[var(--accent-primary)] text-white transition">All</button>
+            <button type="button" data-cat="Acrylic" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[var(--text-muted)] hover:text-[var(--accent-primary)] border border-[var(--border-color)] bg-[var(--bg-primary)] transition">Acrylic</button>
+            <button type="button" data-cat="Stainless" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[var(--text-muted)] hover:text-[var(--accent-primary)] border border-[var(--border-color)] bg-[var(--bg-primary)] transition">Stainless</button>
+            <button type="button" data-cat="Holographic" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[var(--text-muted)] hover:text-[var(--accent-primary)] border border-[var(--border-color)] bg-[var(--bg-primary)] transition">Holographic</button>
+            <button type="button" data-cat="Bulk Sets" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[var(--text-muted)] hover:text-[var(--accent-primary)] border border-[var(--border-color)] bg-[var(--bg-primary)] transition">Bulk Sets</button>
+          </div>
+
+          <!-- Grid / List Layout Toggle -->
+          <div class="inline-flex p-1 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)]">
+            <button id="btnGridLayout" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--accent-primary)] text-white flex items-center gap-1.5 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+              <span>Grid</span>
+            </button>
+            <button id="btnListLayout" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center gap-1.5 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <circle cx="4" cy="6" r="1" fill="currentColor"></circle>
+                <circle cx="4" cy="12" r="1" fill="currentColor"></circle>
+                <circle cx="4" cy="18" r="1" fill="currentColor"></circle>
+              </svg>
+              <span>List</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Catalog Grid / List Container -->
+      <div id="catalogGridContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 6. BOTTOM AUTO-RUNNING SWIPEABLE PRODUCT CAROUSEL                     -->
+  <!-- ===================================================================== -->
+  <section id="reviews-carousel-section" class="py-12 sm:py-16 bg-[var(--bg-primary)] border-b border-[var(--border-color)] overflow-hidden transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-[var(--accent-primary)]">4.8★ – 5.0★ Customer Favorites</span>
+        <h2 class="text-xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Trending Keychains</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline-block text-xs text-[var(--text-muted)]">Touch to pause &amp; swipe • Tap card for Quick View</span>
+        <button id="marqueeLeftBtn" aria-label="Swipe Left" class="w-8 h-8 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+        </button>
+        <button id="marqueeRightBtn" aria-label="Swipe Right" class="w-8 h-8 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="bottomMarqueeViewport" class="relative w-full py-1 select-none">
+      <div id="bottomMarqueeTrack" class="flex w-max gap-4 px-4 will-change-transform">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PRODUCT QUICK VIEW SPECIFICATION MODAL                                -->
+  <!-- ===================================================================== -->
+  <div id="quickViewOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-xs opacity-0 transition-opacity duration-200" role="dialog" aria-modal="true">
+    <div id="quickViewCard" class="relative w-full max-w-xl rounded-3xl bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-2xl overflow-hidden transform scale-95 transition-transform duration-200">
+      <button id="closeQuickViewBtn" aria-label="Close Modal" class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-[var(--text-muted)] hover:text-[var(--accent-primary)] flex items-center justify-center transition">
+        ✕
+      </button>
+
+      <div class="grid grid-cols-1 sm:grid-cols-12">
+        <div class="sm:col-span-5 bg-[var(--bg-surface)] p-5 flex flex-col items-center justify-center relative border-b sm:border-b-0 sm:border-r border-[var(--border-color)]">
+          <span id="qvModalBadge" class="absolute top-3.5 left-3.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[var(--accent-primary)] text-white">Bestseller</span>
+          <img id="qvModalImg" src="" alt="Product Preview" class="w-36 h-36 object-contain my-4" />
+          <span id="qvModalRating" class="px-2.5 py-1 rounded-full bg-[var(--bg-primary)] border border-[var(--border-color)] text-[11px] font-bold text-amber-500">★★★★★ 4.9 (2,840)</span>
+        </div>
+
+        <div class="sm:col-span-7 p-5 sm:p-6 flex flex-col justify-between space-y-4">
+          <div>
+            <span id="qvModalCat" class="text-[11px] font-bold uppercase tracking-wider text-[var(--accent-primary)]">Acrylic</span>
+            <h3 id="qvModalTitle" class="text-lg font-extrabold mt-0.5 leading-snug">Product Name</h3>
+            <p id="qvModalDesc" class="text-xs text-[var(--text-muted)] mt-1.5 leading-relaxed">Description</p>
+
+            <div class="grid grid-cols-2 gap-2 mt-3.5">
+              <div class="p-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)]">
+                <span class="text-[10px] uppercase font-bold text-[var(--text-muted)] block">Size</span>
+                <span id="qvModalSize" class="text-xs font-bold">6 cm × 6 cm</span>
+              </div>
+              <div class="p-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)]">
+                <span class="text-[10px] uppercase font-bold text-[var(--text-muted)] block">Color</span>
+                <span id="qvModalColor" class="text-xs font-bold">Clear / Red</span>
+              </div>
+              <div class="p-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)]">
+                <span class="text-[10px] uppercase font-bold text-[var(--text-muted)] block">Weight</span>
+                <span id="qvModalWeight" class="text-xs font-bold">16 g</span>
+              </div>
+              <div class="p-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-color)]">
+                <span class="text-[10px] uppercase font-bold text-[var(--text-muted)] block">Thickness</span>
+                <span id="qvModalThickness" class="text-xs font-bold">3.5 mm</span>
+              </div>
+              <div class="col-span-2 p-2 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-primary)]/25 flex items-center justify-between">
+                <span class="text-[10px] uppercase font-bold text-[var(--accent-primary)]">Core Material</span>
+                <span id="qvModalCore" class="text-xs font-bold">Cast Acrylic</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[var(--border-color)] flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] text-[var(--text-muted)] block">Price</span>
+              <span id="qvModalPrice" class="text-xl font-extrabold">$8.99</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="qvModalStudioBtn" type="button" class="px-3 py-2.5 rounded-xl border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-xs font-semibold transition">
+                3D Studio
+              </button>
+              <button id="qvModalAddBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white text-xs font-bold transition">
+                + Add to Bag
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 7. MINIMALIST FOOTER                                                  -->
+  <!-- ===================================================================== -->
+  <footer class="bg-[var(--bg-surface)] py-12 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-[var(--accent-primary)]"></span>
+        <strong class="text-sm font-extrabold text-[var(--text-primary)]">Az Print</strong>
+        <span>— Precision 2D &amp; 3D Keychain Lab</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="#studio-section" class="hover:text-[var(--accent-primary)] transition">3D Generator</a>
+        <a href="#catalog-section" class="hover:text-[var(--accent-primary)] transition">Catalog</a>
+        <a href="#reviews-carousel-section" class="hover:text-[var(--accent-primary)] transition">Reviews</a>
+        <span>© 2026 Az Print</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OUT SHOPPING BAG DRAWER                                         -->
+  <!-- ===================================================================== -->
+  <div id="bagOverlay" class="fixed inset-0 bg-black/45 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-200"></div>
+  <aside id="bagDrawer" class="fixed top-0 right-0 bottom-0 w-80 sm:w-96 max-w-[92vw] bg-[var(--bg-primary)] border-l border-[var(--border-color)] z-50 transform translate-x-full transition-transform duration-250 ease-out flex flex-col justify-between">
+    <div class="h-16 px-5 flex items-center justify-between border-b border-[var(--border-color)]">
+      <div class="flex items-center gap-2">
+        <h3 class="text-base font-extrabold">Your Bag</h3>
+        <span id="bagDrawerCount" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary)]">2</span>
+      </div>
+      <button id="closeBagBtn" aria-label="Close Bag" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--accent-primary)] transition">✕</button>
+    </div>
+
+    <div class="px-5 py-2.5 bg-[var(--bg-surface)] border-b border-[var(--border-color)]">
+      <p id="freeShipLabel" class="text-[11px] text-[var(--text-muted)] mb-1.5">Add $17.02 more for <strong class="text-[var(--accent-primary)]">FREE Shipping</strong></p>
+      <div class="w-full h-1.5 bg-[var(--border-color)] rounded-full overflow-hidden">
+        <div id="freeShipBar" class="h-full bg-[var(--accent-primary)] rounded-full transition-all duration-300" style="width: 50%"></div>
+      </div>
+    </div>
+
+    <div id="bagItemsList" class="flex-1 overflow-y-auto p-5 space-y-3">
+      <!-- Populated by JS -->
+    </div>
+
+    <div class="p-5 border-t border-[var(--border-color)] bg-[var(--bg-surface)] space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-medium text-[var(--text-muted)]">Subtotal</span>
+        <span id="bagSubtotalLabel" class="text-lg font-extrabold tabular-nums">$17.98</span>
+      </div>
+      <button id="checkoutBagBtn" type="button" class="w-full py-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white text-xs sm:text-sm font-bold transition">
+        Checkout Now →
+      </button>
+    </div>
+  </aside>
+
+  <!-- Toast Container -->
+  <div id="toastStack" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- COMPLETE APPLICATION SCRIPT                                           -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. 7 MODERN 3-COLOR THEMES (DEFAULT CHERRY + 6 CURATED PALETTES)
+       * ------------------------------------------------------------------- */
+      const COLOR_THEMES = [
+        {
+          id: 'cherry-default',
+          name: 'Cherry Default',
+          dots: ['#FFFFFF', '#111111', '#D90429'],
+          light: { bg: '#FFFFFF', surface: '#F8F8FA', ink: '#111111', muted: '#66666E', border: '#E5E5EA' },
+          dark: { bg: '#0B0B0E', surface: '#141419', ink: '#F5F5F7', muted: '#A1A1AA', border: '#26262E' },
+          accent: '#D90429',
+          accentHover: '#B50322',
+          accentSoft: 'rgba(217, 4, 41, 0.12)'
+        },
+        {
+          id: 'tonny-cream',
+          name: 'Tonny Warm Cream',
+          dots: ['#FAF6F0', '#1E1916', '#C83E2B'],
+          light: { bg: '#FAF6F0', surface: '#F2ECE1', ink: '#1E1916', muted: '#6E6259', border: '#E2D8C8' },
+          dark: { bg: '#151210', surface: '#201B18', ink: '#F7F2EA', muted: '#B5A89C', border: '#332B26' },
+          accent: '#C83E2B',
+          accentHover: '#A83222',
+          accentSoft: 'rgba(200, 62, 43, 0.14)'
+        },
+        {
+          id: 'nordic-slate',
+          name: 'Nordic Slate',
+          dots: ['#F4F7FA', '#132030', '#2563EB'],
+          light: { bg: '#F4F7FA', surface: '#E9EEF5', ink: '#132030', muted: '#5A6B80', border: '#D5DFEC' },
+          dark: { bg: '#0C121B', surface: '#141E2C', ink: '#F1F5F9', muted: '#94A3B8', border: '#243246' },
+          accent: '#2563EB',
+          accentHover: '#1D4ED8',
+          accentSoft: 'rgba(37, 99, 235, 0.14)'
+        },
+        {
+          id: 'matcha-paper',
+          name: 'Matcha Paper',
+          dots: ['#F7F8F3', '#19241B', '#2E7D32'],
+          light: { bg: '#F7F8F3', surface: '#ECEFE5', ink: '#19241B', muted: '#5C6B5E', border: '#DCE2D2' },
+          dark: { bg: '#0E140F', surface: '#172119', ink: '#F2F5EF', muted: '#9DB09F', border: '#27362A' },
+          accent: '#2E7D32',
+          accentHover: '#236327',
+          accentSoft: 'rgba(46, 125, 50, 0.14)'
+        },
+        {
+          id: 'amber-editorial',
+          name: 'Amber Editorial',
+          dots: ['#FBF8F3', '#1A1817', '#D97706'],
+          light: { bg: '#FBF8F3', surface: '#F3EDE2', ink: '#1A1817', muted: '#6B645C', border: '#E4DACB' },
+          dark: { bg: '#13110F', surface: '#1E1B18', ink: '#FAF6F0', muted: '#B0A699', border: '#312C26' },
+          accent: '#D97706',
+          accentHover: '#B45309',
+          accentSoft: 'rgba(217, 119, 6, 0.15)'
+        },
+        {
+          id: 'plum-minimal',
+          name: 'Plum Minimal',
+          dots: ['#F9F7FA', '#1D1524', '#7C3AED'],
+          light: { bg: '#F9F7FA', surface: '#F0ECF5', ink: '#1D1524', muted: '#695D75', border: '#E1D9EB' },
+          dark: { bg: '#110D16', surface: '#1B1523', ink: '#F6F3FA', muted: '#A799B5', border: '#2D2338' },
+          accent: '#7C3AED',
+          accentHover: '#6D28D9',
+          accentSoft: 'rgba(124, 58, 237, 0.14)'
+        },
+        {
+          id: 'graphite-mono',
+          name: 'Graphite Mono',
+          dots: ['#F5F5F6', '#111111', '#52525B'],
+          light: { bg: '#F5F5F6', surface: '#EAEAEF', ink: '#111111', muted: '#63636B', border: '#DCDCE2' },
+          dark: { bg: '#0D0D0F', surface: '#17171B', ink: '#F4F4F6', muted: '#9E9EA8', border: '#2A2A30' },
+          accent: '#52525B',
+          accentHover: '#3F3F46',
+          accentSoft: 'rgba(82, 82, 91, 0.16)'
+        }
+      ];
+
+      let currentThemeId = 'cherry-default';
+      let isDarkMode = false;
+
+      function applyActiveTheme() {
+        const theme = COLOR_THEMES.find(t => t.id === currentThemeId) || COLOR_THEMES[0];
+        const modeColors = isDarkMode ? theme.dark : theme.light;
+        const root = document.documentElement;
+
+        if (isDarkMode) {
+          root.classList.add('dark');
+          document.getElementById('iconMoonStar').classList.add('hidden');
+          document.getElementById('iconSun').classList.remove('hidden');
+        } else {
+          root.classList.remove('dark');
+          document.getElementById('iconMoonStar').classList.remove('hidden');
+          document.getElementById('iconSun').classList.add('hidden');
+        }
+
+        root.style.setProperty('--bg-primary', modeColors.bg);
+        root.style.setProperty('--bg-surface', modeColors.surface);
+        root.style.setProperty('--text-primary', modeColors.ink);
+        root.style.setProperty('--text-muted', modeColors.muted);
+        root.style.setProperty('--border-color', modeColors.border);
+        root.style.setProperty('--accent-primary', theme.accent);
+        root.style.setProperty('--accent-hover', theme.accentHover);
+        root.style.setProperty('--accent-soft', theme.accentSoft);
+        root.style.setProperty('--grid-line', isDarkMode ? 'rgba(255,255,255,0.055)' : 'rgba(17,17,17,0.05)');
+
+        document.getElementById('activeDot1').style.background = theme.dots[0];
+        document.getElementById('activeDot2').style.background = theme.dots[1];
+        document.getElementById('activeDot3').style.background = theme.dots[2];
+        document.getElementById('activeThemeLabel').textContent = theme.name;
+
+        renderThemeOptionsList();
+        if (studioState.viewMode === '2d') draw2DBlueprint();
+      }
+
+      function renderThemeOptionsList() {
+        const list = document.getElementById('themeOptionsList');
+        list.innerHTML = COLOR_THEMES.map(t => {
+          const active = t.id === currentThemeId;
+          return `
+            <button type="button" data-theme-id="${t.id}" class="theme-choice-btn w-full px-2.5 py-2 rounded-xl flex items-center justify-between text-left text-xs transition ${active ? 'bg-[var(--accent-soft)] font-bold text-[var(--accent-primary)]' : 'hover:bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium'}">
+              <span>${t.name}</span>
+              <span class="flex items-center gap-1">
+                <span class="w-2.5 h-2.5 rounded-full border border-black/15" style="background:${t.dots[0]}"></span>
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${t.dots[1]}"></span>
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${t.dots[2]}"></span>
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        list.querySelectorAll('.theme-choice-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentThemeId = btn.dataset.themeId;
+            applyActiveTheme();
+            document.getElementById('themePalettePopover').classList.add('hidden');
+            showToast(`Theme: ${COLOR_THEMES.find(t => t.id === currentThemeId).name}`);
+          });
+        });
+      }
+
+      const themePaletteBtn = document.getElementById('themePaletteBtn');
+      const themePalettePopover = document.getElementById('themePalettePopover');
+      themePaletteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        themePalettePopover.classList.toggle('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!themePalettePopover.contains(e.target) && !themePaletteBtn.contains(e.target)) {
+          themePalettePopover.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('darkModeBtn').addEventListener('click', () => {
+        isDarkMode = !isDarkMode;
+        applyActiveTheme();
+        showToast(isDarkMode ? 'High-Contrast Dark Mode' : 'Clean Light Mode');
+      });
+
+      /* -------------------------------------------------------------------
+       * 2. BUILT-IN SAMPLE ARTWORK GENERATOR (4 STUDIO PRESETS)
+       * ------------------------------------------------------------------- */
+      function buildSampleDataUrl(kind) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, 512, 512);
+
+        if (kind === 'cherry') {
+          // Cherry Badge
+          ctx.fillStyle = '#FFF0F3';
+          ctx.beginPath();
+          ctx.arc(256, 256, 200, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 14;
+          ctx.strokeStyle = '#111111';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(205, 248);
+          ctx.quadraticCurveTo(245, 140, 315, 124);
+          ctx.moveTo(305, 262);
+          ctx.quadraticCurveTo(295, 170, 315, 124);
+          ctx.strokeStyle = '#111111';
+          ctx.lineWidth = 12;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          ctx.fillStyle = '#D90429';
+          ctx.beginPath();
+          ctx.ellipse(342, 126, 32, 15, -0.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#D90429';
+          ctx.beginPath();
+          ctx.arc(198, 290, 56, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#E60026';
+          ctx.beginPath();
+          ctx.arc(304, 302, 52, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          ctx.beginPath();
+          ctx.arc(180, 270, 12, 0, Math.PI * 2);
+          ctx.arc(286, 282, 11, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#111111';
+          ctx.font = '800 32px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('AZ PRINT', 256, 405);
+        } else if (kind === 'tonny') {
+          // Tonny Slice
+          ctx.fillStyle = '#FAF6F0';
+          ctx.beginPath();
+          ctx.moveTo(256, 66);
+          ctx.lineTo(426, 396);
+          ctx.lineTo(86, 396);
+          ctx.closePath();
+          ctx.fill();
+          ctx.lineWidth = 14;
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = '#1E1916';
+          ctx.stroke();
+
+          ctx.fillStyle = '#C83E2B';
+          ctx.beginPath();
+          ctx.moveTo(256, 110);
+          ctx.lineTo(392, 372);
+          ctx.lineTo(120, 372);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#FAF6F0';
+          ctx.beginPath();
+          ctx.arc(240, 240, 24, 0, Math.PI * 2);
+          ctx.arc(294, 305, 22, 0, Math.PI * 2);
+          ctx.arc(204, 322, 20, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#1E1916';
+          ctx.beginPath();
+          ctx.roundRect(92, 384, 328, 44, 20);
+          ctx.fill();
+          ctx.fillStyle = '#FAF6F0';
+          ctx.font = '800 22px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('TONNY CLUB', 256, 413);
+        } else if (kind === 'koi') {
+          // Cyber Koi
+          ctx.fillStyle = '#111111';
+          ctx.beginPath();
+          ctx.arc(256, 256, 198, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#D90429';
+          ctx.lineWidth = 14;
+          ctx.beginPath();
+          ctx.arc(256, 256, 166, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.ellipse(256, 236, 62, 108, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#D90429';
+          ctx.beginPath();
+          ctx.arc(236, 205, 28, 0, Math.PI * 2);
+          ctx.arc(278, 268, 22, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '800 26px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('KOI LAB 09', 256, 405);
+        } else {
+          // Studio Monogram
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.roundRect(76, 86, 360, 340, 56);
+          ctx.fill();
+          ctx.lineWidth = 16;
+          ctx.strokeStyle = '#111111';
+          ctx.stroke();
+
+          ctx.fillStyle = '#D90429';
+          ctx.beginPath();
+          ctx.roundRect(76, 86, 360, 96, [56, 56, 0, 0]);
+          ctx.fill();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '800 30px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('AZ STUDIO', 256, 146);
+
+          ctx.fillStyle = '#111111';
+          ctx.font = '800 112px Inter, sans-serif';
+          ctx.fillText('AZ', 256, 312);
+
+          ctx.fillStyle = '#66666E';
+          ctx.font = '700 22px Inter, sans-serif';
+          ctx.fillText('LIMITED EDITION', 256, 376);
+        }
+        return canvas.toDataURL('image/png');
+      }
+
+      const SAMPLE_DESIGNS = [
+        { id: 'cherry', label: 'Cherry Badge', src: buildSampleDataUrl('cherry') },
+        { id: 'tonny', label: 'Tonny Slice', src: buildSampleDataUrl('tonny') },
+        { id: 'koi', label: 'Cyber Koi', src: buildSampleDataUrl('koi') },
+        { id: 'monogram', label: 'Studio Monogram', src: buildSampleDataUrl('monogram') }
+      ];
+
+      /* -------------------------------------------------------------------
+       * 3. CATALOG PRODUCTS DATA (WITH 4.8–5.0★ & 1,185–2,960 REVIEWS)
+       * ------------------------------------------------------------------- */
+      const STORE_PRODUCTS = [
+        {
+          id: 'kp-1',
+          name: 'Az Cherry Emblem Acrylic Charm',
+          category: 'Acrylic',
+          size: '6 cm × 5.8 cm',
+          color: 'Crystal Clear & Cherry Red',
+          weight: '16 g',
+          thickness: '3.5 mm',
+          core: 'Cast Acrylic (Double-Sided)',
+          price: 8.99,
+          rating: '4.9',
+          reviews: 2840,
+          badge: 'Bestseller',
+          art: SAMPLE_DESIGNS[0].src,
+          desc: 'High-clarity 3.5mm laser-cut acrylic charm with UV-cured reverse print and scratch shield.'
+        },
+        {
+          id: 'kp-2',
+          name: 'Tonny Club Warm Cream Slice Tag',
+          category: 'Acrylic',
+          size: '6 cm × 6 cm',
+          color: 'Warm Cream & Terracotta',
+          weight: '17 g',
+          thickness: '3.5 mm',
+          core: 'Frosted Cast Acrylic',
+          price: 8.49,
+          rating: '5.0',
+          reviews: 2195,
+          badge: 'Popular',
+          art: SAMPLE_DESIGNS[1].src,
+          desc: 'Velvet-matte finish loyalty charm inspired by vintage pizzeria VIP tokens.'
+        },
+        {
+          id: 'kp-3',
+          name: 'Cyber Koi Holographic Prism Charm',
+          category: 'Holographic',
+          size: '6 cm × 6 cm',
+          color: 'Obsidian & Spectrum Holo',
+          weight: '18 g',
+          thickness: '3.8 mm',
+          core: 'Cast Acrylic + Holo Film',
+          price: 9.99,
+          rating: '4.9',
+          reviews: 1940,
+          badge: 'New Drop',
+          art: SAMPLE_DESIGNS[2].src,
+          desc: 'Broken-glass holographic lamination that shifts colors dynamically in daylight.'
+        },
+        {
+          id: 'kp-4',
+          name: 'Az Monogram 304 Stainless Tag',
+          category: 'Stainless',
+          size: '6.5 cm × 5 cm',
+          color: 'Brushed Silver & Cherry Red',
+          weight: '34 g',
+          thickness: '2.0 mm',
+          core: '304 Stainless Steel',
+          price: 11.99,
+          rating: '4.9',
+          reviews: 1620,
+          badge: 'Heavy Duty',
+          art: SAMPLE_DESIGNS[3].src,
+          desc: 'Precision CNC-cut 304 stainless steel tag with high-adhesion cherry enamel print.'
+        },
+        {
+          id: 'kp-5',
+          name: 'Artist Alley 10-Pack Custom Bundle',
+          category: 'Bulk Sets',
+          size: '6 cm (10 Pieces)',
+          color: 'Custom Full-Color UV',
+          weight: '165 g (Pack)',
+          thickness: '3.5 mm',
+          core: 'Cast Acrylic Bulk Set',
+          price: 44.90,
+          rating: '5.0',
+          reviews: 2960,
+          badge: '-25% Pack',
+          art: SAMPLE_DESIGNS[0].src,
+          desc: '10 custom die-cut keychains individually bagged with backing cards for creators.'
+        },
+        {
+          id: 'kp-6',
+          name: 'Starlight Prism Tonny Edition',
+          category: 'Holographic',
+          size: '5 cm × 5 cm',
+          color: 'Starlight Holo & Cream',
+          weight: '14 g',
+          thickness: '3.5 mm',
+          core: 'Cast Acrylic + Starlight Foil',
+          price: 9.49,
+          rating: '4.8',
+          reviews: 1285,
+          badge: 'Limited',
+          art: SAMPLE_DESIGNS[1].src,
+          desc: 'Compact 5cm collectible charm sealed with starlight holographic sparkle.'
+        },
+        {
+          id: 'kp-7',
+          name: 'Koi Lab Brushed Steel Key Tag',
+          category: 'Stainless',
+          size: '6 cm × 6 cm',
+          color: 'Satin Steel & Crimson',
+          weight: '32 g',
+          thickness: '2.2 mm',
+          core: '304 Stainless Steel',
+          price: 12.49,
+          rating: '4.9',
+          reviews: 1470,
+          badge: 'Pro EDC',
+          art: SAMPLE_DESIGNS[2].src,
+          desc: 'Everyday-carry stainless steel medallion engineered to resist scratches and bending.'
+        },
+        {
+          id: 'kp-8',
+          name: 'Brand Launch 25-Pack Studio Box',
+          category: 'Bulk Sets',
+          size: '6 cm (25 Pieces)',
+          color: 'Mixed Finishes',
+          weight: '410 g (Box)',
+          thickness: '3.5 mm',
+          core: 'Acrylic & Stainless Mix',
+          price: 99.00,
+          rating: '5.0',
+          reviews: 1830,
+          badge: '-35% Pack',
+          art: SAMPLE_DESIGNS[3].src,
+          desc: '25 retail-ready custom keychains with choice of Silver Split or Cherry Red clasps.'
+        }
+      ];
+
+      /* -------------------------------------------------------------------
+       * 4. STUDIO STATE & BAG STATE
+       * ------------------------------------------------------------------- */
+      const studioState = {
+        viewMode: '3d',
+        angle3D: 'free',
+        angle2D: 'flat',
+        autoSpin: true,
+        zoomScale: 1.0, // Clamped strictly between 0.50 (50%) and 1.50 (150%)
+        artSrc: SAMPLE_DESIGNS[0].src,
+        artName: 'Cherry Badge',
+        shape: 'diecut',
+        sizeLabel: '6 cm',
+        basePrice: 7.99,
+        material: 'Clear Acrylic',
+        materialExtra: 0,
+        clasp: 'Silver Split'
+      };
+
+      let shoppingBag = [
+        {
+          id: 'seed-1',
+          name: 'Az Cherry Emblem Acrylic Charm',
+          meta: '6 cm • Clear Acrylic',
+          price: 8.99,
+          qty: 1,
+          thumb: SAMPLE_DESIGNS[0].src,
+          isCustom: false
+        },
+        {
+          id: 'seed-2',
+          name: 'Tonny Club Warm Cream Slice Tag',
+          meta: '6 cm • Frosted Matte',
+          price: 8.99,
+          qty: 1,
+          thumb: SAMPLE_DESIGNS[1].src,
+          isCustom: false
+        }
+      ];
+
+      /* -------------------------------------------------------------------
+       * 5. TOAST FEEDBACK HELPER
+       * ------------------------------------------------------------------- */
+      function showToast(msg) {
+        const stack = document.getElementById('toastStack');
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#111111] text-white text-xs font-semibold shadow-xl border border-neutral-800 transform translate-y-2 opacity-0 transition-all duration-200';
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-[var(--accent-primary)] flex-shrink-0"></span><span>${msg}</span>`;
+        stack.appendChild(el);
+        requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+        setTimeout(() => {
+          el.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => el.remove(), 220);
+        }, 2400);
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. DRAWERS, SEARCH & HERO CAROUSEL
+       * ------------------------------------------------------------------- */
+      const navDrawer = document.getElementById('navDrawer');
+      const navOverlay = document.getElementById('navOverlay');
+
+      function openNav() {
+        navOverlay.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          navOverlay.classList.remove('opacity-0');
+          navDrawer.classList.remove('-translate-x-full');
+        });
+      }
+      function closeNav() {
+        navOverlay.classList.add('opacity-0');
+        navDrawer.classList.add('-translate-x-full');
+        setTimeout(() => navOverlay.classList.add('hidden'), 250);
+      }
+      document.getElementById('openNavBtn').addEventListener('click', openNav);
+      document.getElementById('closeNavBtn').addEventListener('click', closeNav);
+      navOverlay.addEventListener('click', closeNav);
+      document.querySelectorAll('.drawer-nav-link').forEach(a => a.addEventListener('click', closeNav));
+
+      const searchBarPanel = document.getElementById('searchBarPanel');
+      const catalogSearchInput = document.getElementById('catalogSearchInput');
+      document.getElementById('toggleSearchBtn').addEventListener('click', () => {
+        searchBarPanel.classList.toggle('hidden');
+        if (!searchBarPanel.classList.contains('hidden')) catalogSearchInput.focus();
+      });
+      document.getElementById('clearSearchBtn').addEventListener('click', () => {
+        searchBarPanel.classList.add('hidden');
+        catalogSearchInput.value = '';
+        renderStoreCatalog();
+      });
+      catalogSearchInput.addEventListener('input', renderStoreCatalog);
+
+      // Hero Carousel
+      const heroSlides = Array.from(document.querySelectorAll('.hero-slide'));
+      const heroDots = Array.from(document.querySelectorAll('.hero-dot'));
+      let heroIndex = 0;
+
+      function setHeroSlide(idx) {
+        heroIndex = (idx + heroSlides.length) % heroSlides.length;
+        heroSlides.forEach((s, i) => {
+          if (i === heroIndex) {
+            s.classList.remove('hidden');
+            s.classList.add('grid');
+          } else {
+            s.classList.add('hidden');
+            s.classList.remove('grid');
+          }
+        });
+        heroDots.forEach((d, i) => {
+          if (i === heroIndex) {
+            d.classList.remove('w-2', 'bg-[var(--border-color)]');
+            d.classList.add('w-7', 'bg-[var(--accent-primary)]');
+          } else {
+            d.classList.remove('w-7', 'bg-[var(--accent-primary)]');
+            d.classList.add('w-2', 'bg-[var(--border-color)]');
+          }
+        });
+      }
+      document.getElementById('heroPrevBtn').addEventListener('click', () => setHeroSlide(heroIndex - 1));
+      document.getElementById('heroNextBtn').addEventListener('click', () => setHeroSlide(heroIndex + 1));
+      heroDots.forEach(d => d.addEventListener('click', () => setHeroSlide(parseInt(d.dataset.slide, 10))));
+
+      /* -------------------------------------------------------------------
+       * 7. ZOOM CLAMP (±50% -> 50% TO 150%) FOR BOTH 3D & 2D VIEWS
+       * ------------------------------------------------------------------- */
+      const BASE_CAMERA_Z = 5.4;
+
+      function setZoomScale(nextScale) {
+        studioState.zoomScale = Math.max(0.5, Math.min(1.5, Math.round(nextScale * 100) / 100));
+        document.getElementById('zoomPercentBadge').textContent = `${Math.round(studioState.zoomScale * 100)}%`;
+        if (studioState.viewMode === '2d') {
+          draw2DBlueprint();
+        }
+      }
+
+      document.getElementById('zoomInBtn').addEventListener('click', () => {
+        setZoomScale(studioState.zoomScale + 0.125);
+      });
+      document.getElementById('zoomOutBtn').addEventListener('click', () => {
+        setZoomScale(studioState.zoomScale - 0.125);
+      });
+
+      /* -------------------------------------------------------------------
+       * 8. THREE.JS 3D 360° ENGINE (SCROLL LOCK + ANGLES + PINCH ZOOM)
+       * ------------------------------------------------------------------- */
+      let scene, camera, renderer, keychainGroup, artTex, frontPlane, backPlane;
+      let isPointerDown3D = false;
+      let lastPointer3D = { x: 0, y: 0 };
+      let targetRotX = 0.12;
+      let targetRotY = 0.35;
+      let initialPinchDist = 0;
+      let initialPinchZoom = 1.0;
+
+      function buildExtrudeShape(shapeKind) {
+        const s = new THREE.Shape();
+        if (shapeKind === 'circle') {
+          s.absarc(0, 0, 1.35, 0, Math.PI * 2, false);
+        } else if (shapeKind === 'rounded') {
+          const w = 1.25, h = 1.32, r = 0.34;
+          s.moveTo(-w + r, -h);
+          s.lineTo(w - r, -h);
+          s.quadraticCurveTo(w, -h, w, -h + r);
+          s.lineTo(w, h - r);
+          s.quadraticCurveTo(w, h, w - r, h);
+          s.lineTo(-w + r, h);
+          s.quadraticCurveTo(-w, h, -w, h - r);
+          s.lineTo(-w, -h + r);
+          s.quadraticCurveTo(-w, -h, -w + r, -h);
+        } else if (shapeKind === 'heart') {
+          const y = 0.15;
+          s.moveTo(0, y + 0.45);
+          s.bezierCurveTo(0, y + 0.5, -0.15, y + 1.15, -0.85, y + 1.15);
+          s.bezierCurveTo(-1.55, y + 1.15, -1.55, y + 0.25, -1.55, y + 0.25);
+          s.bezierCurveTo(-1.55, y - 0.45, -0.75, y - 1.05, 0, y - 1.55);
+          s.bezierCurveTo(0.75, y - 1.05, 1.55, y - 0.45, 1.55, y + 0.25);
+          s.bezierCurveTo(1.55, y + 0.25, 1.55, y + 1.15, 0.85, y + 1.15);
+          s.bezierCurveTo(0.3, y + 1.15, 0, y + 0.5, 0, y + 0.45);
+        } else if (shapeKind === 'star') {
+          const spikes = 5, outerR = 1.46, innerR = 0.72;
+          for (let i = 0; i < spikes * 2; i++) {
+            const rad = i % 2 === 0 ? outerR : innerR;
+            const ang = (i * Math.PI) / spikes + Math.PI / 2;
+            const px = Math.cos(ang) * rad;
+            const py = Math.sin(ang) * rad;
+            if (i === 0) s.moveTo(px, py);
+            else s.lineTo(px, py);
+          }
+          s.closePath();
+        } else {
+          // Die-Cut contour
+          s.moveTo(0, 1.56);
+          s.bezierCurveTo(0.32, 1.56, 0.42, 1.32, 0.72, 1.24);
+          s.bezierCurveTo(1.22, 1.12, 1.44, 0.65, 1.38, 0.12);
+          s.bezierCurveTo(1.34, -0.45, 1.18, -1.15, 0.55, -1.35);
+          s.bezierCurveTo(0.18, -1.46, -0.18, -1.46, -0.55, -1.35);
+          s.bezierCurveTo(-1.18, -1.15, -1.34, -0.45, -1.38, 0.12);
+          s.bezierCurveTo(-1.44, 0.65, -1.22, 1.12, -0.72, 1.24);
+          s.bezierCurveTo(-0.42, 1.32, -0.32, 1.56, 0, 1.56);
+        }
+        return s;
+      }
+
+      function createSlabMaterial() {
+        if (studioState.material === 'Holographic') {
+          return new THREE.MeshPhysicalMaterial({
+            color: 0xfce7f3,
+            emissive: 0x312e81,
+            emissiveIntensity: 0.16,
+            roughness: 0.12,
+            metalness: 0.45,
+            clearcoat: 1.0
+          });
+        }
+        if (studioState.material === 'Frosted Matte') {
+          return new THREE.MeshPhysicalMaterial({
+            color: 0xf4f4f6,
+            roughness: 0.65,
+            metalness: 0.05,
+            transparent: true,
+            opacity: 0.92
+          });
+        }
+        if (studioState.material === 'Brushed Stainless') {
+          return new THREE.MeshStandardMaterial({
+            color: 0xd4d4d8,
+            roughness: 0.26,
+            metalness: 0.88
+          });
+        }
+        return new THREE.MeshPhysicalMaterial({
+          color: 0xffffff,
+          roughness: 0.08,
+          metalness: 0.05,
+          transparent: true,
+          opacity: 0.88,
+          clearcoat: 1.0
+        });
+      }
+
+      function rebuild3DKeychain() {
+        if (!keychainGroup) return;
+        while (keychainGroup.children.length > 0) {
+          keychainGroup.remove(keychainGroup.children[0]);
+        }
+
+        const shape = buildExtrudeShape(studioState.shape);
+        const geo = new THREE.ExtrudeGeometry(shape, {
+          depth: 0.16,
+          bevelEnabled: true,
+          bevelSegments: 4,
+          steps: 1,
+          bevelSize: 0.04,
+          bevelThickness: 0.04
+        });
+        geo.center();
+
+        const slabMesh = new THREE.Mesh(geo, createSlabMaterial());
+        keychainGroup.add(slabMesh);
+
+        const planeGeo = new THREE.PlaneGeometry(2.12, 2.12);
+        const frontMat = new THREE.MeshBasicMaterial({ map: artTex, transparent: true, alphaTest: 0.05 });
+        frontPlane = new THREE.Mesh(planeGeo, frontMat);
+        frontPlane.position.z = 0.125;
+        keychainGroup.add(frontPlane);
+
+        const backMat = new THREE.MeshBasicMaterial({ map: artTex, transparent: true, alphaTest: 0.05 });
+        backPlane = new THREE.Mesh(planeGeo, backMat);
+        backPlane.position.z = -0.125;
+        backPlane.rotation.y = Math.PI;
+        keychainGroup.add(backPlane);
+
+        // Keyring Clasp Hardware
+        let claspHex = 0xd4d4d8;
+        if (studioState.clasp === 'Gold Lobster') claspHex = 0xf59e0b;
+        else if (studioState.clasp === 'Black Matte') claspHex = 0x27272a;
+        else if (studioState.clasp === 'Cherry Red') claspHex = 0xd90429;
+
+        const claspMat = new THREE.MeshStandardMaterial({ color: claspHex, roughness: 0.25, metalness: 0.82 });
+        const topY = studioState.shape === 'diecut' ? 1.54 : 1.40;
+
+        const jumpRing = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.032, 12, 24), claspMat);
+        jumpRing.position.set(0, topY, 0);
+        jumpRing.rotation.y = Math.PI / 2;
+        keychainGroup.add(jumpRing);
+
+        const splitRing = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.044, 16, 36), claspMat);
+        splitRing.position.set(0, topY + 0.43, 0);
+        keychainGroup.add(splitRing);
+
+        const sizeScale = { '4 cm': 0.84, '5 cm': 0.92, '6 cm': 1.0, '8 cm': 1.12, '10 cm': 1.22 };
+        const s = sizeScale[studioState.sizeLabel] || 1.0;
+        keychainGroup.scale.set(s, s, s);
+      }
+
+      function applyArtworkSource(src, label) {
+        studioState.artSrc = src;
+        studioState.artName = label;
+        document.getElementById('currentArtName').textContent = label;
+
+        if (typeof THREE !== 'undefined') {
+          new THREE.TextureLoader().load(src, (tex) => {
+            tex.anisotropy = 8;
+            artTex = tex;
+            if (frontPlane) { frontPlane.material.map = tex; frontPlane.material.needsUpdate = true; }
+            if (backPlane) { backPlane.material.map = tex; backPlane.material.needsUpdate = true; }
+          });
+        }
+        if (studioState.viewMode === '2d') draw2DBlueprint();
+      }
+
+      function syncSpinButton() {
+        const btn = document.getElementById('btnSpinToggle');
+        if (studioState.autoSpin) {
+          btn.className = 'px-2.5 py-1.5 rounded-xl border border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)] text-[11px] font-semibold transition';
+          btn.textContent = 'Spin: ON';
+        } else {
+          btn.className = 'px-2.5 py-1.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-muted)] text-[11px] font-semibold transition';
+          btn.textContent = 'Spin: OFF';
+        }
+      }
+
+      function set3DAngle(angle) {
+        studioState.angle3D = angle;
+        document.querySelectorAll('.angle3d-btn').forEach(b => {
+          const active = b.dataset.angle3d === angle;
+          b.className = active
+            ? 'angle3d-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-[var(--text-primary)] text-[var(--bg-primary)] transition'
+            : 'angle3d-btn px-2 py-1 rounded-lg text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition';
+        });
+
+        if (angle === 'top') {
+          studioState.autoSpin = false;
+          syncSpinButton();
+          targetRotX = 1.35;
+          targetRotY = 0;
+        } else if (angle === 'down') {
+          studioState.autoSpin = false;
+          syncSpinButton();
+          targetRotX = -1.35;
+          targetRotY = 0;
+        } else if (angle === 'side') {
+          studioState.autoSpin = false;
+          syncSpinButton();
+          targetRotX = 0.05;
+          targetRotY = Math.PI / 2;
+        } else if (angle === 'iso45') {
+          studioState.autoSpin = false;
+          syncSpinButton();
+          targetRotX = 0.55;
+          targetRotY = Math.PI / 4;
+        } else {
+          targetRotX = 0.12;
+          targetRotY = 0.35;
+        }
+      }
+
+      function initThreeViewport() {
+        const container = document.getElementById('threeViewport');
+        if (!container || typeof THREE === 'undefined') return;
+
+        scene = new THREE.Scene();
+        const w = container.clientWidth || 520;
+        const h = container.clientHeight || 400;
+
+        camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+        camera.position.set(0, 0.18, BASE_CAMERA_Z);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.95));
+        const dir1 = new THREE.DirectionalLight(0xffffff, 0.9);
+        dir1.position.set(4, 6, 6);
+        scene.add(dir1);
+        const dir2 = new THREE.DirectionalLight(0xffe4e6, 0.65);
+        dir2.position.set(-5, -3, -4);
+        scene.add(dir2);
+
+        keychainGroup = new THREE.Group();
+        scene.add(keychainGroup);
+
+        new THREE.TextureLoader().load(studioState.artSrc, (tex) => {
+          tex.anisotropy = 8;
+          artTex = tex;
+          rebuild3DKeychain();
+        });
+
+        // Lock page scroll while dragging/touching inside 3D stage
+        function setPageScrollLocked(locked) {
+          document.body.style.overflow = locked ? 'hidden' : '';
+        }
+
+        container.addEventListener('pointerdown', (e) => {
+          isPointerDown3D = true;
+          setPageScrollLocked(true);
+          if (studioState.autoSpin) {
+            studioState.autoSpin = false;
+            syncSpinButton();
+          }
+          lastPointer3D = { x: e.clientX, y: e.clientY };
+          if (container.setPointerCapture) {
+            try { container.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!isPointerDown3D) return;
+          const dx = e.clientX - lastPointer3D.x;
+          const dy = e.clientY - lastPointer3D.y;
+          targetRotY += dx * 0.011;
+          targetRotX = Math.max(-1.45, Math.min(1.45, targetRotX + dy * 0.011));
+          lastPointer3D = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener('pointerup', () => {
+          if (isPointerDown3D) {
+            isPointerDown3D = false;
+            setPageScrollLocked(false);
+          }
+        });
+
+        window.addEventListener('pointercancel', () => {
+          isPointerDown3D = false;
+          setPageScrollLocked(false);
+        });
+
+        // Touch pinch-to-zoom (±50% clamp) & touchmove scroll lock
+        container.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 2) {
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            initialPinchDist = Math.hypot(dx, dy);
+            initialPinchZoom = studioState.zoomScale;
+          }
+        }, { passive: true });
+
+        container.addEventListener('touchmove', (e) => {
+          e.preventDefault();
+          if (e.touches.length === 2 && initialPinchDist > 0) {
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            const dist = Math.hypot(dx, dy);
+            setZoomScale(initialPinchZoom * (dist / initialPinchDist));
+          }
+        }, { passive: false });
+
+        // Wheel zoom (±50% clamp)
+        container.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.08 : -0.08;
+          setZoomScale(studioState.zoomScale + delta);
+        }, { passive: false });
+
+        window.addEventListener('resize', () => {
+          if (!container || !renderer || !camera) return;
+          const nw = container.clientWidth;
+          const nh = container.clientHeight;
+          if (nw > 0 && nh > 0) {
+            camera.aspect = nw / nh;
+            camera.updateProjectionMatrix();
+            renderer.setSize(nw, nh);
+          }
+          if (studioState.viewMode === '2d') draw2DBlueprint();
+        });
+
+        function renderLoop() {
+          requestAnimationFrame(renderLoop);
+          if (keychainGroup) {
+            if (studioState.autoSpin && !isPointerDown3D) {
+              targetRotY += 0.011;
+            }
+            keychainGroup.rotation.y += (targetRotY - keychainGroup.rotation.y) * 0.14;
+            keychainGroup.rotation.x += (targetRotX - keychainGroup.rotation.x) * 0.14;
+          }
+          if (camera) {
+            const desiredZ = BASE_CAMERA_Z / studioState.zoomScale;
+            camera.position.z += (desiredZ - camera.position.z) * 0.14;
+          }
+          if (renderer && scene && camera) {
+            renderer.render(scene, camera);
+          }
+        }
+        renderLoop();
+      }
+
+      /* -------------------------------------------------------------------
+       * 9. 2D ORTHOGRAPHIC BLUEPRINT (FLAT, TOP, DOWN, SIDE, 45° + ZOOM)
+       * ------------------------------------------------------------------- */
+      function draw2DBlueprint() {
+        const canvas = document.getElementById('blueprintCanvas');
+        const box = document.getElementById('blueprintViewport');
+        if (!canvas || !box) return;
+
+        const dim = Math.min(box.clientWidth - 32, box.clientHeight - 32, 340);
+        if (dim <= 0) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = dim * dpr;
+        canvas.height = dim * dpr;
+        canvas.style.width = `${dim}px`;
+        canvas.style.height = `${dim}px`;
+
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, dim, dim);
+
+        const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-primary').trim() || '#D90429';
+        const ink = getComputedStyle(document.documentElement).getPropertyValue('--text-primary').trim() || '#111111';
+        const cx = dim / 2;
+        const cy = dim / 2;
+        const zoom = studioState.zoomScale;
+        const angle = studioState.angle2D;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(zoom, zoom);
+
+        const thicknessPx = studioState.material === 'Brushed Stainless' ? 12 : 18;
+        const slabW = dim * 0.56;
+        const slabH = dim * 0.56;
+
+        if (angle === 'top' || angle === 'down') {
+          // Orthographic Top / Down Slab Cross-Section
+          const isTop = angle === 'top';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(-slabW / 2, -thicknessPx / 2, slabW, thicknessPx, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          // UV Print Layer Indicator
+          ctx.fillStyle = accent;
+          ctx.fillRect(-slabW * 0.44, isTop ? -thicknessPx / 2 : thicknessPx / 2 - 3, slabW * 0.88, 3);
+
+          // Clasp Ring Projection
+          ctx.strokeStyle = '#9CA3AF';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(0, isTop ? -thicknessPx / 2 - 14 : thicknessPx / 2 + 14, 16, 6, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Dimension Callouts
+          ctx.fillStyle = ink;
+          ctx.font = '700 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${isTop ? 'TOP' : 'DOWN'} ORTHOGRAPHIC • ${studioState.sizeLabel.toUpperCase()}`, 0, -thicknessPx / 2 - 32);
+          ctx.fillStyle = accent;
+          ctx.fillText(`THICKNESS: ${studioState.material === 'Brushed Stainless' ? '2.0 mm' : '3.5 mm'}`, 0, thicknessPx / 2 + 36);
+          ctx.restore();
+          return;
+        }
+
+        if (angle === 'side') {
+          // Orthographic Side Profile
+          ctx.strokeStyle = '#9CA3AF';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, -slabH / 2 - 16, 12, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(-thicknessPx / 2, -slabH / 2, thicknessPx, slabH, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          // Front & Back Print Film Lines
+          ctx.fillStyle = accent;
+          ctx.fillRect(-thicknessPx / 2, -slabH * 0.44, 2.5, slabH * 0.88);
+          ctx.fillRect(thicknessPx / 2 - 2.5, -slabH * 0.44, 2.5, slabH * 0.88);
+
+          ctx.fillStyle = ink;
+          ctx.font = '700 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`SIDE PROFILE • ${studioState.sizeLabel.toUpperCase()}`, 0, slabH / 2 + 24);
+          ctx.restore();
+          return;
+        }
+
+        // Flat (0°) or 45° Isometric Blueprint Projection
+        if (angle === 'iso45') {
+          ctx.transform(0.86, 0.24, -0.35, 0.82, 0, 8);
+          // 3D Extruded Depth Shadow Layer in 2D Blueprint
+          ctx.fillStyle = 'rgba(17, 17, 17, 0.14)';
+          ctx.beginPath();
+          ctx.roundRect(-slabW / 2 + 12, -slabH / 2 + 14, slabW, slabH, 34);
+          ctx.fill();
+        }
+
+        // Top Keyring
+        ctx.strokeStyle = '#9CA3AF';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(0, -slabH / 2 - 16, 13, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Laser Die-Cut Contour
+        ctx.beginPath();
+        const r = slabW / 2;
+        if (studioState.shape === 'circle') {
+          ctx.arc(0, 4, r, 0, Math.PI * 2);
+        } else if (studioState.shape === 'rounded') {
+          ctx.roundRect(-r, -r + 4, slabW, slabH, 22);
+        } else if (studioState.shape === 'heart') {
+          const topY = -r * 0.48;
+          ctx.moveTo(0, topY + r * 0.35);
+          ctx.bezierCurveTo(0, topY, -r * 0.65, topY - r * 0.35, -r * 1.1, topY + r * 0.25);
+          ctx.bezierCurveTo(-r * 1.48, topY + r * 0.82, -r * 0.72, topY + r * 1.42, 0, topY + r * 1.8);
+          ctx.bezierCurveTo(r * 0.72, topY + r * 1.42, r * 1.48, topY + r * 0.82, r * 1.1, topY + r * 0.25);
+          ctx.bezierCurveTo(r * 0.65, topY - r * 0.35, 0, topY, 0, topY + r * 0.35);
+        } else if (studioState.shape === 'star') {
+          for (let i = 0; i < 10; i++) {
+            const rad = i % 2 === 0 ? r * 1.06 : r * 0.5;
+            const a = (i * Math.PI) / 5 - Math.PI / 2;
+            const px = Math.cos(a) * rad;
+            const py = Math.sin(a) * rad + 6;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        } else {
+          ctx.roundRect(-r, -r + 4, slabW, slabH, 44);
+        }
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = accent;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const img = new Image();
+        img.onload = () => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(zoom, zoom);
+          if (angle === 'iso45') {
+            ctx.transform(0.86, 0.24, -0.35, 0.82, 0, 8);
+          }
+          const artBox = slabW * 0.78;
+          ctx.drawImage(img, -artBox / 2, -artBox / 2 + 4, artBox, artBox);
+          ctx.restore();
+
+          ctx.fillStyle = accent;
+          ctx.font = '700 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${angle === 'iso45' ? '45° ISOMETRIC' : '2D LASER CUT'} • ${studioState.sizeLabel.toUpperCase()}`, cx, dim - 10);
+        };
+        img.src = studioState.artSrc;
+
+        ctx.restore();
+      }
+
+      /* -------------------------------------------------------------------
+       * 10. STUDIO CONTROLS & PRESET BUTTONS
+       * ------------------------------------------------------------------- */
+      function refreshStudioSummary() {
+        const total = studioState.basePrice + studioState.materialExtra;
+        document.getElementById('studioPriceDisplay').textContent = `$${total.toFixed(2)}`;
+        document.getElementById('stageSpecPill').textContent = `${studioState.sizeLabel} • ${studioState.material}`;
+      }
+
+      // Render 4 Sample Designs
+      const sampleArtGrid = document.getElementById('sampleArtGrid');
+      sampleArtGrid.innerHTML = SAMPLE_DESIGNS.map((item, idx) => `
+        <button type="button" data-sample-idx="${idx}" class="sample-preset-btn p-2 rounded-2xl border ${idx === 0 ? 'border-2 border-[var(--accent-primary)] bg-[var(--accent-soft)]' : 'border-[var(--border-color)] bg-[var(--bg-surface)]'} hover:border-[var(--accent-primary)] flex flex-col items-center gap-1 transition">
+          <img src="${item.src}" alt="${item.label}" class="w-9 h-9 object-contain" />
+          <span class="text-[10px] font-semibold truncate w-full text-center">${item.label}</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.sample-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.sampleIdx, 10);
+          const item = SAMPLE_DESIGNS[idx];
+          if (!item) return;
+          document.querySelectorAll('.sample-preset-btn').forEach(b => {
+            b.className = 'sample-preset-btn p-2 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--accent-primary)] flex flex-col items-center gap-1 transition';
+          });
+          btn.className = 'sample-preset-btn p-2 rounded-2xl border-2 border-[var(--accent-primary)] bg-[var(--accent-soft)] flex flex-col items-center gap-1 transition';
+          applyArtworkSource(item.src, item.label);
+          showToast(`Loaded "${item.label}"`);
+        });
+      });
+
+      // Upload File & Drag/Drop
+      const artFileInput = document.getElementById('artFileInput');
+      const uploadDropzone = document.getElementById('uploadDropzone');
+
+      function loadUserImageFile(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('Please select a valid PNG, JPG, or SVG image');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          applyArtworkSource(ev.target.result, file.name);
+          showToast(`Generated keychain from "${file.name}"`);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      artFileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) loadUserImageFile(e.target.files[0]);
+      });
+      uploadDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadDropzone.classList.add('border-[var(--accent-primary)]');
+      });
+      uploadDropzone.addEventListener('dragleave', () => {
+        uploadDropzone.classList.remove('border-[var(--accent-primary)]');
+      });
+      uploadDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadDropzone.classList.remove('border-[var(--accent-primary)]');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) loadUserImageFile(e.dataTransfer.files[0]);
+      });
+
+      // 3D vs 2D Mode Toggle
+      const btnView3D = document.getElementById('btnView3D');
+      const btnView2D = document.getElementById('btnView2D');
+      const threeViewport = document.getElementById('threeViewport');
+      const blueprintViewport = document.getElementById('blueprintViewport');
+      const toolbar3D = document.getElementById('toolbar3D');
+      const toolbar2D = document.getElementById('toolbar2D');
+
+      btnView3D.addEventListener('click', () => {
+        studioState.viewMode = '3d';
+        btnView3D.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--accent-primary)] text-white transition';
+        btnView2D.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] transition';
+        threeViewport.classList.remove('hidden');
+        blueprintViewport.classList.add('hidden');
+        toolbar3D.classList.remove('hidden');
+        toolbar2D.classList.add('hidden');
+        document.getElementById('stageHintPill').textContent = 'Drag/Pinch in 3D (Scroll Locked) • ±50% Zoom';
+      });
+
+      btnView2D.addEventListener('click', () => {
+        studioState.viewMode = '2d';
+        btnView2D.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--accent-primary)] text-white transition';
+        btnView3D.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] transition';
+        threeViewport.classList.add('hidden');
+        blueprintViewport.classList.remove('hidden');
+        toolbar3D.classList.add('hidden');
+        toolbar2D.classList.remove('hidden');
+        document.getElementById('stageHintPill').textContent = '2D Blueprint • Flat, Top, Down, Side & 45°';
+        draw2DBlueprint();
+      });
+
+      // 3D Angle Buttons & Spin Toggle
+      document.querySelectorAll('.angle3d-btn').forEach(btn => {
+        btn.addEventListener('click', () => set3DAngle(btn.dataset.angle3d));
+      });
+      document.getElementById('btnSpinToggle').addEventListener('click', () => {
+        studioState.autoSpin = !studioState.autoSpin;
+        syncSpinButton();
+      });
+
+      // 2D Orthographic Angle Buttons
+      document.querySelectorAll('.angle2d-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          studioState.angle2D = btn.dataset.angle2d;
+          document.querySelectorAll('.angle2d-btn').forEach(b => {
+            const active = b.dataset.angle2d === studioState.angle2D;
+            b.className = active
+              ? 'angle2d-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-[var(--text-primary)] text-[var(--bg-primary)] transition'
+              : 'angle2d-btn px-2 py-1 rounded-lg text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition';
+          });
+          draw2DBlueprint();
+        });
+      });
+
+      // Shape Options
+      document.querySelectorAll('.shape-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          studioState.shape = btn.dataset.shape;
+          document.querySelectorAll('.shape-opt').forEach(b => {
+            b.className = 'shape-opt py-2 px-1 rounded-xl border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-[var(--text-muted)] text-[11px] font-medium flex flex-col items-center gap-0.5 transition';
+          });
+          btn.className = 'shape-opt py-2 px-1 rounded-xl border-2 border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)] text-[11px] font-bold flex flex-col items-center gap-0.5 transition';
+          rebuild3DKeychain();
+          if (studioState.viewMode === '2d') draw2DBlueprint();
+        });
+      });
+
+      // Size Options
+      document.querySelectorAll('.size-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          studioState.sizeLabel = btn.dataset.size;
+          studioState.basePrice = parseFloat(btn.dataset.price);
+          document.querySelectorAll('.size-opt').forEach(b => {
+            b.className = 'size-opt py-2 px-1.5 rounded-xl border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-center transition';
+            b.children[0].className = 'text-xs font-bold';
+            b.children[1].className = 'text-[10px] text-[var(--text-muted)]';
+          });
+          btn.className = 'size-opt py-2 px-1.5 rounded-xl border-2 border-[var(--accent-primary)] bg-[var(--accent-soft)] text-center transition';
+          btn.children[0].className = 'text-xs font-bold text-[var(--accent-primary)]';
+          btn.children[1].className = 'text-[10px] text-[var(--accent-primary)] font-semibold';
+          rebuild3DKeychain();
+          refreshStudioSummary();
+          if (studioState.viewMode === '2d') draw2DBlueprint();
+        });
+      });
+
+      // Material & Clasp Selectors
+      document.getElementById('materialDropdown').addEventListener('change', (e) => {
+        const opt = e.target.selectedOptions[0];
+        studioState.material = opt.value;
+        studioState.materialExtra = parseFloat(opt.dataset.extra || '0');
+        rebuild3DKeychain();
+        refreshStudioSummary();
+        if (studioState.viewMode === '2d') draw2DBlueprint();
+      });
+
+      document.getElementById('claspDropdown').addEventListener('change', (e) => {
+        studioState.clasp = e.target.value;
+        rebuild3DKeychain();
+      });
+
+      // Add Custom Design to Bag
+      document.getElementById('addCustomDesignBtn').addEventListener('click', () => {
+        const total = studioState.basePrice + studioState.materialExtra;
+        shoppingBag.unshift({
+          id: `custom-${Date.now()}`,
+          name: `Custom ${studioState.shape.toUpperCase()} Keychain`,
+          meta: `${studioState.sizeLabel} • ${studioState.material} • ${studioState.clasp}`,
+          price: total,
+          qty: 1,
+          thumb: studioState.artSrc,
+          isCustom: true
+        });
+        renderShoppingBag();
+        openBagDrawer();
+        showToast('Custom keychain added to bag!');
+      });
+
+      /* -------------------------------------------------------------------
+       * 11. STOREFRONT CATALOG (GRID & LIST VIEW TOGGLE)
+       * ------------------------------------------------------------------- */
+      let selectedCategory = 'All';
+      let catalogViewMode = 'grid';
+
+      const btnGridLayout = document.getElementById('btnGridLayout');
+      const btnListLayout = document.getElementById('btnListLayout');
+
+      btnGridLayout.addEventListener('click', () => {
+        catalogViewMode = 'grid';
+        btnGridLayout.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--accent-primary)] text-white flex items-center gap-1.5 transition';
+        btnListLayout.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center gap-1.5 transition';
+        renderStoreCatalog();
+      });
+
+      btnListLayout.addEventListener('click', () => {
+        catalogViewMode = 'list';
+        btnListLayout.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--accent-primary)] text-white flex items-center gap-1.5 transition';
+        btnGridLayout.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center gap-1.5 transition';
+        renderStoreCatalog();
+      });
+
+      document.querySelectorAll('.cat-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          selectedCategory = pill.dataset.cat;
+          document.querySelectorAll('.cat-pill').forEach(p => {
+            p.className = 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium text-[var(--text-muted)] hover:text-[var(--accent-primary)] border border-[var(--border-color)] bg-[var(--bg-primary)] transition';
+          });
+          pill.className = 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-[var(--accent-primary)] text-white transition';
+          renderStoreCatalog();
+        });
+      });
+
+      function renderStoreCatalog() {
+        const container = document.getElementById('catalogGridContainer');
+        const q = (catalogSearchInput.value || '').trim().toLowerCase();
+
+        const items = STORE_PRODUCTS.filter(p => {
+          const catOk = selectedCategory === 'All' || p.category === selectedCategory;
+          const queryOk = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.core.toLowerCase().includes(q);
+          return catOk && queryOk;
+        });
+
+        if (items.length === 0) {
+          container.className = 'w-full';
+          container.innerHTML = `<div class="p-10 rounded-3xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-center text-xs text-[var(--text-muted)]">No keychains matched your search filter.</div>`;
+          return;
+        }
+
+        if (catalogViewMode === 'grid') {
+          container.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5';
+          container.innerHTML = items.map(p => `
+            <article class="rounded-3xl bg-[var(--bg-primary)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] p-4 flex flex-col justify-between transition group">
+              <div>
+                <div onclick="window.showProductQuickView('${p.id}')" class="relative aspect-square rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] flex items-center justify-center p-5 mb-3.5 cursor-pointer overflow-hidden">
+                  <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[var(--accent-primary)] text-white">${p.badge}</span>
+                  <button type="button" onclick="event.stopPropagation(); window.sendProductToStudio('${p.id}')" class="absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-[10px] font-bold transition">3D</button>
+                  <img src="${p.art}" alt="${p.name}" class="w-28 h-28 object-contain group-hover:scale-105 transition-transform" />
+                </div>
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-bold uppercase text-[var(--accent-primary)]">${p.category}</span>
+                  <span class="font-bold text-amber-500">★ ${p.rating} (${p.reviews.toLocaleString()})</span>
+                </div>
+                <h3 onclick="window.showProductQuickView('${p.id}')" class="text-sm font-extrabold mt-1 leading-snug cursor-pointer hover:text-[var(--accent-primary)] transition">${p.name}</h3>
+                <p class="text-xs text-[var(--text-muted)] mt-1 line-clamp-2">${p.desc}</p>
+              </div>
+              <div class="pt-3.5 mt-3.5 border-t border-[var(--border-color)] flex items-center justify-between gap-2">
+                <span class="text-base font-extrabold tabular-nums">$${p.price.toFixed(2)}</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="window.showProductQuickView('${p.id}')" class="px-2.5 py-1.5 rounded-xl border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-[11px] font-semibold transition">Specs</button>
+                  <button type="button" onclick="window.addCatalogProductToBag('${p.id}')" class="px-3 py-1.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white text-[11px] font-bold transition">+ Bag</button>
+                </div>
+              </div>
+            </article>
+          `).join('');
+        } else {
+          container.className = 'flex flex-col gap-3.5';
+          container.innerHTML = items.map(p => `
+            <article class="rounded-3xl bg-[var(--bg-primary)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] p-4 flex flex-col sm:flex-row items-center justify-between gap-4 transition">
+              <div class="flex items-center gap-4 w-full sm:w-auto">
+                <div onclick="window.showProductQuickView('${p.id}')" class="w-20 h-20 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] p-2.5 flex items-center justify-center flex-shrink-0 cursor-pointer">
+                  <img src="${p.art}" alt="${p.name}" class="w-14 h-14 object-contain" />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span class="px-2 py-0.5 rounded-full font-bold uppercase bg-[var(--accent-primary)] text-white">${p.badge}</span>
+                    <span class="font-bold uppercase text-[var(--accent-primary)]">${p.category}</span>
+                    <span class="font-bold text-amber-500">★ ${p.rating} (${p.reviews.toLocaleString()})</span>
+                  </div>
+                  <h3 onclick="window.showProductQuickView('${p.id}')" class="text-base font-extrabold mt-1 cursor-pointer hover:text-[var(--accent-primary)] transition">${p.name}</h3>
+                  <p class="text-xs text-[var(--text-muted)] mt-0.5">${p.desc}</p>
+                  <div class="flex flex-wrap items-center gap-2.5 mt-1.5 text-[11px] text-[var(--text-muted)]">
+                    <span>Size: <strong class="text-[var(--text-primary)]">${p.size}</strong></span>
+                    <span>•</span>
+                    <span>Thickness: <strong class="text-[var(--text-primary)]">${p.thickness}</strong></span>
+                    <span>•</span>
+                    <span>Core: <strong class="text-[var(--text-primary)]">${p.core}</strong></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2 pt-3 sm:pt-0 border-t sm:border-t-0 border-[var(--border-color)] flex-shrink-0">
+                <span class="text-lg font-extrabold tabular-nums">$${p.price.toFixed(2)}</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="window.showProductQuickView('${p.id}')" class="px-3 py-2 rounded-xl border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-xs font-semibold transition">Specs</button>
+                  <button type="button" onclick="window.sendProductToStudio('${p.id}')" class="px-3 py-2 rounded-xl border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-xs font-semibold transition">3D</button>
+                  <button type="button" onclick="window.addCatalogProductToBag('${p.id}')" class="px-3.5 py-2 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white text-xs font-bold transition">+ Bag</button>
+                </div>
+              </div>
+            </article>
+          `).join('');
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 12. BOTTOM AUTO-RUNNING SWIPEABLE MARQUEE + QUICK VIEW MODAL
+       * ------------------------------------------------------------------- */
+      let marqueePos = 0;
+      let marqueeIsPaused = false;
+      let marqueeDragging = false;
+      let marqueeDragStartX = 0;
+      let marqueeDragStartPos = 0;
+      let marqueeDidDrag = false;
+      let marqueeResumeTimeout = null;
+
+      function initBottomSwipeMarquee() {
+        const viewport = document.getElementById('bottomMarqueeViewport');
+        const track = document.getElementById('bottomMarqueeTrack');
+        const doubled = [...STORE_PRODUCTS, ...STORE_PRODUCTS];
+
+        track.innerHTML = doubled.map(p => `
+          <div data-pid="${p.id}" class="bottom-marquee-card cursor-pointer w-72 sm:w-80 flex-shrink-0 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)] hover:border-[var(--accent-primary)] p-3.5 flex items-center gap-3 transition group">
+            <div class="w-14 h-14 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] p-1.5 flex-shrink-0 flex items-center justify-center">
+              <img src="${p.art}" alt="${p.name}" draggable="false" class="w-11 h-11 object-contain pointer-events-none" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between text-[10px]">
+                <span class="font-bold uppercase text-[var(--accent-primary)]">${p.core.includes('Stainless') ? 'Stainless' : 'Acrylic'} • ${p.thickness}</span>
+                <span class="text-[var(--text-muted)] group-hover:text-[var(--accent-primary)] transition">Specs →</span>
+              </div>
+              <h4 class="text-xs font-bold truncate mt-0.5">${p.name}</h4>
+              <div class="flex items-center gap-1 mt-0.5 text-[11px]">
+                <span class="text-amber-500">★★★★★</span>
+                <span class="font-bold">${p.rating}</span>
+                <span class="text-[var(--text-muted)]">(${p.reviews.toLocaleString()})</span>
+              </div>
+              <div class="flex items-center justify-between mt-1.5">
+                <span class="text-sm font-extrabold tabular-nums">$${p.price.toFixed(2)}</span>
+                <button type="button" data-quick-add="${p.id}" class="quick-add-pill px-2.5 py-1 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white text-[10px] font-bold transition">+ Add</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        function wrapPosition() {
+          const half = track.scrollWidth / 2;
+          if (half <= 0) return;
+          while (marqueePos <= -half) marqueePos += half;
+          while (marqueePos > 0) marqueePos -= half;
+        }
+
+        function resumeSoon(ms = 850) {
+          clearTimeout(marqueeResumeTimeout);
+          marqueeResumeTimeout = setTimeout(() => {
+            marqueeIsPaused = false;
+          }, ms);
+        }
+
+        // Touch swipe support (pauses on touch, moves with finger, resumes on release)
+        viewport.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          clearTimeout(marqueeResumeTimeout);
+          marqueeDragging = true;
+          marqueeIsPaused = true;
+          marqueeDidDrag = false;
+          marqueeDragStartX = e.touches[0].clientX;
+          marqueeDragStartPos = marqueePos;
+        }, { passive: true });
+
+        viewport.addEventListener('touchmove', (e) => {
+          if (!marqueeDragging || e.touches.length !== 1) return;
+          const dx = e.touches[0].clientX - marqueeDragStartX;
+          if (Math.abs(dx) > 5) marqueeDidDrag = true;
+          marqueePos = marqueeDragStartPos + dx;
+          wrapPosition();
+          track.style.transform = `translate3d(${marqueePos}px, 0, 0)`;
+        }, { passive: true });
+
+        viewport.addEventListener('touchend', () => {
+          if (!marqueeDragging) return;
+          marqueeDragging = false;
+          resumeSoon(850);
+        });
+
+        // Mouse drag support
+        viewport.addEventListener('mousedown', (e) => {
+          clearTimeout(marqueeResumeTimeout);
+          marqueeDragging = true;
+          marqueeIsPaused = true;
+          marqueeDidDrag = false;
+          marqueeDragStartX = e.clientX;
+          marqueeDragStartPos = marqueePos;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!marqueeDragging) return;
+          const dx = e.clientX - marqueeDragStartX;
+          if (Math.abs(dx) > 5) marqueeDidDrag = true;
+          marqueePos = marqueeDragStartPos + dx;
+          wrapPosition();
+          track.style.transform = `translate3d(${marqueePos}px, 0, 0)`;
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (!marqueeDragging) return;
+          marqueeDragging = false;
+          resumeSoon(850);
+        });
+
+        viewport.addEventListener('mouseenter', () => {
+          clearTimeout(marqueeResumeTimeout);
+          marqueeIsPaused = true;
+        });
+        viewport.addEventListener('mouseleave', () => {
+          if (!marqueeDragging) marqueeIsPaused = false;
+        });
+
+        document.getElementById('marqueeLeftBtn').addEventListener('click', () => {
+          marqueeIsPaused = true;
+          marqueePos += 300;
+          wrapPosition();
+          track.style.transition = 'transform 0.3s ease';
+          track.style.transform = `translate3d(${marqueePos}px, 0, 0)`;
+          setTimeout(() => { track.style.transition = ''; }, 310);
+          resumeSoon(1100);
+        });
+
+        document.getElementById('marqueeRightBtn').addEventListener('click', () => {
+          marqueeIsPaused = true;
+          marqueePos -= 300;
+          wrapPosition();
+          track.style.transition = 'transform 0.3s ease';
+          track.style.transform = `translate3d(${marqueePos}px, 0, 0)`;
+          setTimeout(() => { track.style.transition = ''; }, 310);
+          resumeSoon(1100);
+        });
+
+        track.addEventListener('click', (e) => {
+          if (marqueeDidDrag) return;
+          const addBtn = e.target.closest('.quick-add-pill');
+          if (addBtn) {
+            e.stopPropagation();
+            window.addCatalogProductToBag(addBtn.dataset.quickAdd);
+            return;
+          }
+          const card = e.target.closest('.bottom-marquee-card');
+          if (card) window.showProductQuickView(card.dataset.pid);
+        });
+
+        function tickMarquee() {
+          if (!marqueeIsPaused && !marqueeDragging) {
+            marqueePos -= 0.7;
+            wrapPosition();
+            track.style.transform = `translate3d(${marqueePos}px, 0, 0)`;
+          }
+          requestAnimationFrame(tickMarquee);
+        }
+        requestAnimationFrame(tickMarquee);
+      }
+
+      // Quick View Modal
+      const quickViewOverlay = document.getElementById('quickViewOverlay');
+      const quickViewCard = document.getElementById('quickViewCard');
+      let currentModalProduct = null;
+
+      window.showProductQuickView = function (id) {
+        const p = STORE_PRODUCTS.find(item => item.id === id);
+        if (!p) return;
+        currentModalProduct = p;
+
+        document.getElementById('qvModalBadge').textContent = p.badge;
+        document.getElementById('qvModalImg').src = p.art;
+        document.getElementById('qvModalRating').textContent = `★★★★★ ${p.rating} (${p.reviews.toLocaleString()})`;
+        document.getElementById('qvModalCat').textContent = p.category;
+        document.getElementById('qvModalTitle').textContent = p.name;
+        document.getElementById('qvModalDesc').textContent = p.desc;
+        document.getElementById('qvModalSize').textContent = p.size;
+        document.getElementById('qvModalColor').textContent = p.color;
+        document.getElementById('qvModalWeight').textContent = p.weight;
+        document.getElementById('qvModalThickness').textContent = p.thickness;
+        document.getElementById('qvModalCore').textContent = p.core;
+        document.getElementById('qvModalPrice').textContent = `$${p.price.toFixed(2)}`;
+
+        quickViewOverlay.classList.remove('hidden');
+        quickViewOverlay.classList.add('flex');
+        requestAnimationFrame(() => {
+          quickViewOverlay.classList.remove('opacity-0');
+          quickViewCard.classList.remove('scale-95');
+          quickViewCard.classList.add('scale-100');
+        });
+      };
+
+      function hideQuickView() {
+        quickViewOverlay.classList.add('opacity-0');
+        quickViewCard.classList.remove('scale-100');
+        quickViewCard.classList.add('scale-95');
+        setTimeout(() => {
+          quickViewOverlay.classList.add('hidden');
+          quickViewOverlay.classList.remove('flex');
+        }, 200);
+      }
+
+      document.getElementById('closeQuickViewBtn').addEventListener('click', hideQuickView);
+      quickViewOverlay.addEventListener('click', (e) => {
+        if (e.target === quickViewOverlay) hideQuickView();
+      });
+      document.getElementById('qvModalAddBtn').addEventListener('click', () => {
+        if (currentModalProduct) {
+          window.addCatalogProductToBag(currentModalProduct.id);
+          hideQuickView();
+        }
+      });
+      document.getElementById('qvModalStudioBtn').addEventListener('click', () => {
+        if (currentModalProduct) {
+          const id = currentModalProduct.id;
+          hideQuickView();
+          window.sendProductToStudio(id);
+        }
+      });
+
+      /* -------------------------------------------------------------------
+       * 13. SHOPPING BAG DRAWER & GLOBAL HELPERS
+       * ------------------------------------------------------------------- */
+      const bagDrawer = document.getElementById('bagDrawer');
+      const bagOverlay = document.getElementById('bagOverlay');
+
+      function openBagDrawer() {
+        bagOverlay.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          bagOverlay.classList.remove('opacity-0');
+          bagDrawer.classList.remove('translate-x-full');
+        });
+      }
+      function closeBagDrawer() {
+        bagOverlay.classList.add('opacity-0');
+        bagDrawer.classList.add('translate-x-full');
+        setTimeout(() => bagOverlay.classList.add('hidden'), 250);
+      }
+
+      document.getElementById('openBagBtn').addEventListener('click', openBagDrawer);
+      document.getElementById('closeBagBtn').addEventListener('click', closeBagDrawer);
+      bagOverlay.addEventListener('click', closeBagDrawer);
+
+      function renderShoppingBag() {
+        const list = document.getElementById('bagItemsList');
+        const totalQty = shoppingBag.reduce((sum, item) => sum + item.qty, 0);
+        const subtotal = shoppingBag.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+        document.getElementById('headerBagCount').textContent = totalQty;
+        document.getElementById('bagDrawerCount').textContent = totalQty;
+        document.getElementById('bagSubtotalLabel').textContent = `$${subtotal.toFixed(2)}`;
+
+        const freeShipGoal = 35;
+        const left = Math.max(0, freeShipGoal - subtotal);
+        document.getElementById('freeShipBar').style.width = `${Math.min(100, (subtotal / freeShipGoal) * 100)}%`;
+        document.getElementById('freeShipLabel').innerHTML = left === 0
+          ? `<strong class="text-[var(--accent-primary)]">FREE Worldwide Shipping</strong> unlocked!`
+          : `Add $${left.toFixed(2)} more for <strong class="text-[var(--accent-primary)]">FREE Shipping</strong>`;
+
+        if (shoppingBag.length === 0) {
+          list.innerHTML = `<div class="py-12 text-center text-xs text-[var(--text-muted)]">Your Az Print bag is empty.</div>`;
+          return;
+        }
+
+        list.innerHTML = shoppingBag.map((item, i) => `
+          <div class="flex gap-3 p-3 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)]">
+            <div class="w-14 h-14 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] p-1.5 flex items-center justify-center flex-shrink-0">
+              <img src="${item.thumb}" alt="${item.name}" class="w-10 h-10 object-contain" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="text-xs font-bold truncate">${item.name}</h4>
+                <button type="button" onclick="window.deleteBagItem(${i})" class="text-[11px] text-[var(--text-muted)] hover:text-[var(--accent-primary)]">✕</button>
+              </div>
+              <p class="text-[10px] text-[var(--text-muted)] truncate mt-0.5">${item.meta}</p>
+              <div class="flex items-center justify-between mt-2">
+                <div class="inline-flex items-center rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)]">
+                  <button type="button" onclick="window.changeBagQty(${i}, -1)" class="px-2 py-0.5 text-xs font-bold hover:text-[var(--accent-primary)]">−</button>
+                  <span class="px-2 text-xs font-bold">${item.qty}</span>
+                  <button type="button" onclick="window.changeBagQty(${i}, 1)" class="px-2 py-0.5 text-xs font-bold hover:text-[var(--accent-primary)]">+</button>
+                </div>
+                <span class="text-xs font-extrabold tabular-nums">$${(item.price * item.qty).toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      window.addCatalogProductToBag = function (id) {
+        const p = STORE_PRODUCTS.find(item => item.id === id);
+        if (!p) return;
+        const found = shoppingBag.find(item => item.id === id);
+        if (found) found.qty += 1;
+        else {
+          shoppingBag.unshift({
+            id: p.id,
+            name: p.name,
+            meta: `${p.size} • ${p.core}`,
+            price: p.price,
+            qty: 1,
+            thumb: p.art,
+            isCustom: false
+          });
+        }
+        renderShoppingBag();
+        showToast(`Added "${p.name}" to bag`);
+      };
+
+      window.sendProductToStudio = function (id) {
+        const p = STORE_PRODUCTS.find(item => item.id === id);
+        if (!p) return;
+        applyArtworkSource(p.art, p.name);
+        document.getElementById('studio-section').scrollIntoView({ behavior: 'smooth' });
+        showToast(`Loaded "${p.name}" into Studio`);
+      };
+
+      window.changeBagQty = function (idx, delta) {
+        if (!shoppingBag[idx]) return;
+        shoppingBag[idx].qty += delta;
+        if (shoppingBag[idx].qty <= 0) shoppingBag.splice(idx, 1);
+        renderShoppingBag();
+      };
+
+      window.deleteBagItem = function (idx) {
+        shoppingBag.splice(idx, 1);
+        renderShoppingBag();
+      };
+
+      document.getElementById('checkoutBagBtn').addEventListener('click', () => {
+        if (shoppingBag.length === 0) {
+          showToast('Your bag is empty');
+          return;
+        }
+        closeBagDrawer();
+        showToast('Order sent to Az Print Studio queue!');
+      });
+
+      /* -------------------------------------------------------------------
+       * 14. INITIALIZE ALL COMPONENTS ON LOAD
+       * ------------------------------------------------------------------- */
+      window.addEventListener('load', () => {
+        applyActiveTheme();
+        initThreeViewport();
+        renderStoreCatalog();
+        initBottomSwipeMarquee();
+        renderShoppingBag();
+        refreshStudioSummary();
+      });
+    })();
+  </script>
+</body>
+</html>
